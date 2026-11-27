@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operations Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Operations</h1>
+    <p class="sub" id="build">loading…</p>
+    <p><input id="token" type="password" placeholder="Bearer token (staff) if required" size="40"></p>
+    <div id="tiles" class="tiles"></div>
+    <h2>Outcomes</h2><table id="outcomes"></table>
+    <p class="meta">Auto-refreshes every 5 s from <code>/metrics/summary</code>. Prometheus scrape: <code>/metrics</code>.</p>
+  </main>
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>

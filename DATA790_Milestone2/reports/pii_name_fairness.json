@@ -1,0 +1,60 @@
+{
+  "overall_rate": 1.0,
+  "by_group": {
+    "anglo": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "african_american": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "hispanic_diacritics": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "east_asian": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "south_asian": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "arabic": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "european_diacritics": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "irish_apostrophe": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "eastern_european": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "non_latin_script": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    },
+    "single_name": {
+      "n": 3,
+      "fully_redacted": 3,
+      "rate": 1.0
+    }
+  }
+}

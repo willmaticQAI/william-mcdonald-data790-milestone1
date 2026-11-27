@@ -1,0 +1,20 @@
+# NOTE: compose auto-loads a local .env; if it sets DEMO_MODE=false and a key, the REAL model is used.
+# One command for a grader: docker compose up --build   ->  http://localhost:8000
+# Default is the keyless OFFLINE DEMO (no model, no network). To use the real model instead:
+#   put UNC_AI_API_KEY=<your key> in a .env file next to this file and run
+#   DEMO_MODE=false docker compose up --build
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+      UNC_AI_API_KEY: ${UNC_AI_API_KEY:-}
+      LLM_GUARD: ${LLM_GUARD:-true}
+      REQUIRE_AUTH: "false"
+      OPS_REQUIRE_AUTH: "false"   # local only: lets you open /dashboard and /metrics
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5

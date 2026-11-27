@@ -1,0 +1,13 @@
+.git
+.env
+.venv
+**/__pycache__
+**/.ipynb_checkpoints
+.pytest_cache
+tests
+tests_app
+reports
+*.ipynb
+*.pdf
+generate_audit_pdf.py
+run_security_eval.py

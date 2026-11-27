@@ -1,0 +1,24 @@
+# ---- secrets: never commit ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# ---- python / tooling ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+node_modules/
+.DS_Store
+
+# ---- local / generated ----
+runs/*.tmp
+chroma_db*/
+mlruns/
+mlflow.db

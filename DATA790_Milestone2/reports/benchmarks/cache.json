@@ -1,0 +1,16 @@
+{
+  "label": "cache",
+  "synthetic": false,
+  "metrics": {
+    "requests": 44,
+    "ok": 44,
+    "cost_per_query_usd": 3.12375e-05,
+    "total_cost_usd": 0.00137445,
+    "avg_tokens": 171.22727272727272,
+    "p50_ms": 449.6939999953611,
+    "p95_ms": 878.4942079946632,
+    "cache_hit_rate": 0.5,
+    "keyword_quality_cold_pass": 0.9090909090909091,
+    "large_model_share": 0.0
+  }
+}

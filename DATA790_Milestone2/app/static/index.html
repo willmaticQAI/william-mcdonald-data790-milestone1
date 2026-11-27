@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DATA 790 Secure RAG</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>DATA 790 Secure RAG</h1>
+    <p id="demo" class="demo" hidden>OFFLINE DEMO MODE: no language model is used. Answers are extracted passages and quality is far below the real system. The security gateway, authentication, cache and metrics are the real code.</p>
+    <p class="sub">Ask about RAG concepts. Inputs are screened for prompt injection and PII; answers cite their sources.</p>
+    <p class="meta" id="privacy">Privacy notice: your question is sent to a language-model provider (UNC AI Gateway / Azure OpenAI). Please do not enter personal, student, health or other sensitive information. Obvious personal data is redacted automatically, but redaction is not guaranteed. Security events are logged without your text.</p>
+    <form id="form">
+      <textarea id="question" maxlength="2000" rows="3" placeholder="Try: Why use overlap when chunking?" required></textarea>
+      <button id="go" type="submit">Ask</button>
+    </form>
+    <section id="result" hidden>
+      <h2>Answer</h2>
+      <p id="answer"></p>
+      <p id="meta" class="meta"></p>
+      <ul id="sources"></ul>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

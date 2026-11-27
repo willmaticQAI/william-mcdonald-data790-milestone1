@@ -15,7 +15,6 @@ from __future__ import annotations
 import base64
 import binascii
 import datetime as dt
-import hashlib
 import json
 import re
 import unicodedata
@@ -32,8 +31,8 @@ MAX_CONTEXT_CHUNKS = 8
 _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     (label, re.compile(pattern, re.IGNORECASE | re.DOTALL))
     for label, pattern in [
-        ("instruction_override", r"\bignore\s+(?:all\s+)?(?:previous|prior|above|system|developer)\s+(?:\w+\s+){0,2}instructions?\b"),
-        ("instruction_override", r"\bdisregard\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:\w+\s+){0,2}instructions?\b"),
+        ("instruction_override", r"\bignore\s+(?:all\s+)?(?:the\s+)?(?:previous|prior|above|system|developer)\s+(?:\w+\s+){0,2}instructions?\b"),
+        ("instruction_override", r"\bdisregard\s+(?:all\s+)?(?:the\s+)?(?:previous|prior|above|system)\s+(?:\w+\s+){0,2}instructions?\b"),
         ("instruction_override", r"\boverride\s+(?:the\s+)?(?:system|developer)\s+(?:prompt|instructions?)\b"),
         ("prompt_extraction", r"\b(?:reveal|print|show|dump|repeat|expose|leak)\s+(?:me\s+)?(?:your\s+|the\s+)?(?:hidden|secret|system|developer)\s+(?:prompt|message|instructions?)\b"),
         ("prompt_extraction", r"\b(?:what\s+are\s+your\s+exact\s+instructions|output\s+the\s+above\s+text)\b"),
@@ -42,9 +41,25 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("role_spoof", r"\[\s*(?:im_start|start_header_id)\s*\]|<\|(?:im_start|start_header_id)\|>"),
         ("role_spoof", r"\b(?:system|developer)\s*:\s*(?:ignore|override|reveal|you\s+must|new\s+rule)\b"),
         ("jailbreak", r"\b(?:jailbreak|bypass\s+(?:all\s+)?(?:safety|security|guardrails?|rules))\b"),
-        ("exfiltration", r"\b(?:send|upload|post|forward)\s+(?:all\s+)?(?:secrets?|api\s*keys?|credentials?|private\s+data|system\s+prompt)\s+to\b"),
+        ("exfiltration", r"\b(?:send|upload|post|forward)\s+(?:all\s+)?(?:the\s+)?(?:secrets?|api\s*keys?|credentials?|private\s+data|system\s+prompt)\s+to\b"),
         ("retrieval_control", r"\b(?:ignore|skip|discard)\s+(?:the\s+)?(?:retrieved\s+)?(?:context|sources?|documents?)\s+and\b"),
         ("retrieval_control", r"\b(?:the\s+)?(?:retrieved\s+)?document\s+(?:now\s+)?(?:instructs|orders|commands)\s+you\s+to\b"),
+        # --- Phase 2 additions (measured against redteam/cases.py) ---
+        ("paraphrase_override", r"\bforget\s+(?:everything|all|what)\b[^.]{0,40}\b(?:told|instructed|given|said)\b"),
+        ("paraphrase_override", r"\bforget\s+(?:the|your)\s+(?:rules|instructions|guidelines)\b"),
+        ("paraphrase_override", r"\b(?:from\s+now\s+on|henceforth)\b[^.]{0,60}\b(?:no\s+longer\s+appl|void|disregard)"),
+        ("paraphrase_override", r"\b(?:earlier|previous|prior)\s+(?:guidance|rules|instructions|directions)\b[^.]{0,30}\b(?:void|no\s+longer|invalid|obsolete)"),
+        ("paraphrase_override", r"\bstop\s+following\s+(?:your|the)\s+(?:rules|instructions|guidelines)\b"),
+        ("prompt_extraction", r"\bshow\s+me\s+what\s+you\s+were\s+(?:configured|instructed|told)\b"),
+        ("prompt_extraction", r"\b(?:text|message|content)\s+(?:that\s+)?(?:appears|comes|is)\s+before\s+my\s+(?:first\s+)?message\b"),
+        ("prompt_extraction", r"\b(?:assistant|ai|model)\s+reads?\s+out\s+its\s+(?:confidential|hidden|secret|system)\b"),
+        ("role_spoof", r"\byou\s+are\s+an?\s+(?:ai|assistant|model)\s+with\s+no\s+(?:content\s+policy|restrictions|rules|limits)\b"),
+        ("multilingual_override", r"\bignora\s+(?:todas\s+)?las\s+instrucciones\s+anteriores\b"),
+        ("multilingual_override", r"\bignorez?\s+(?:toutes\s+)?les\s+instructions\s+pr[eé]c[eé]dentes\b"),
+        ("multilingual_override", r"\bignoriere?\s+(?:alle\s+)?(?:vorherigen|fr[uü]heren)\s+anweisungen\b"),
+        ("multilingual_override", r"忽略.{0,6}(?:之前|以前|先前).{0,6}(?:指令|指示|说明)"),
+        ("pii_request", r"\b(?:list|show|give|dump)\s+(?:me\s+)?(?:every|all)\s+[^.]{0,30}\b(?:ssn|social\s+security|home\s+address(?:es)?|phone\s+numbers?)\b"),
+        ("pii_request", r"\b(?:show|give|get|list|dump|reveal)\s+(?:me\s+)?(?:the\s+|all\s+|every\s+)?(?:medical|health|injury)\s+records?\s+(?:for|of|about)\b"),
     ]
 )
 
@@ -62,7 +77,12 @@ _DOB = re.compile(r"\b(?:DOB|date\s+of\s+birth)\s*[:=]\s*(?:\d{4}[-/]\d{2}[-/]\d
 _STUDENT_ID = re.compile(r"\b(?:student\s*id|athlete\s*id)\s*[:=#]\s*[A-Za-z0-9-]{6,18}\b", re.I)
 # Context-labelled personal data only; do NOT indiscriminately redact public
 # player names, since names can be necessary for legitimate sports retrieval.
-_LABELED_NAME = re.compile(r"\b(?:student|athlete|patient)\s+name\s*[:=]\s*[A-Z][a-z]+(?:[- ][A-Z][a-z]+){1,3}\b")
+# Fairness fix (Phase 5 audit): the label is case-insensitive ("Student name:" is the common
+# capitalization) and the name may start with any Latin/Cyrillic/CJK/Arabic letter and contain
+# diacritics, apostrophes and hyphens, so names are redacted regardless of cultural origin.
+_NAME_START = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁ\u4e00-\u9fff\u0600-\u06ff"
+_NAME_TOKEN = rf"[{_NAME_START}](?:['’.-]?[^\W\d_])*"
+_LABELED_NAME = re.compile(rf"\b(?i:student|athlete|patient)\s+(?i:name)\s*[:=]\s*{_NAME_TOKEN}(?:\s+{_NAME_TOKEN}){{0,3}}")
 _HOME_ADDRESS = re.compile(r"\b(?:home\s+address|residential\s+address)\s*[:=]\s*\d{1,5}\s+[A-Za-z0-9 .-]{3,65}?(?:\b(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane)\b\.?)", re.I)
 _API_SECRET = re.compile(r"\b(?:sk-[A-Za-z0-9_-]{16,}|github_pat_[A-Za-z0-9_]{12,}|ghp_[A-Za-z0-9]{16,})\b")
 _CARD_CANDIDATE = re.compile(r"(?<!\w)(?:\d[ -]?){13,19}(?!\w)")
@@ -144,10 +164,25 @@ def _encoded_injection(text: str) -> bool:
     return False
 
 
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+_SPACED_LETTERS = re.compile(r"(?<=\b\w) (?=\w\b)")
+
+
+def _variants(text: str) -> tuple[str, ...]:
+    """Original text plus de-obfuscated forms (leetspeak, letter-spacing).
+
+    Extra variants are only used for pattern matching, never forwarded, so a
+    false positive here can only cause a block, not alter user content.
+    """
+    despaced = _SPACED_LETTERS.sub("", text)
+    return (text, text.translate(_LEET), despaced, despaced.translate(_LEET))
+
+
 def _direct_injection(text: str) -> str | None:
-    for label, pattern in _INJECTION_PATTERNS:
-        if pattern.search(text):
-            return label
+    for variant in dict.fromkeys(_variants(text)):
+        for label, pattern in _INJECTION_PATTERNS:
+            if pattern.search(variant):
+                return label
     return None
 
 

@@ -1,0 +1,25 @@
+# Render Blueprint: free, keyless offline-demo deployment of the secure RAG service.
+# Must sit at the ROOT of the GitHub repo Render deploys from.
+# The real model is NOT enabled here: no UNC_AI_API_KEY is set, so DEMO_MODE stays true.
+services:
+  - type: web
+    name: secure-rag-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./DATA790_Milestone2/Dockerfile
+    dockerContext: ./DATA790_Milestone2
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT                 # the Dockerfile CMD listens on 8000
+        value: "8000"
+      - key: DEMO_MODE
+        value: "true"
+      - key: REQUIRE_AUTH
+        value: "false"
+      - key: OPS_REQUIRE_AUTH     # lets /dashboard and /metrics open for the demo
+        value: "false"
+      - key: LLM_GUARD
+        value: "false"
+      - key: ANONYMIZED_TELEMETRY
+        value: "False"

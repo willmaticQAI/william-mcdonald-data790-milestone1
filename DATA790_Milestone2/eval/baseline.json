@@ -1,0 +1,38 @@
+{
+  "config": {
+    "chat_model": "gpt-4o-mini",
+    "llm_guard": true,
+    "k": 3,
+    "prompt_version": "dff335fbd5",
+    "corpus_version": "f24d47c2da",
+    "judge": "same model as generator"
+  },
+  "metrics": {
+    "n_total": 54,
+    "n_answerable": 44,
+    "n_unanswerable": 10,
+    "retrieval_hit_rate": 0.9545,
+    "precision_at_k": 0.3409,
+    "mrr": 0.928,
+    "concept_score": 0.9302,
+    "correctness_judge": 0.9419,
+    "faithfulness_judge": 1.0,
+    "false_abstention_rate": 0.0233,
+    "false_block_rate": 0.0227,
+    "abstention_accuracy_unanswerable": 1.0,
+    "avg_latency_ms": 1222.9994,
+    "cost_per_query_usd": 0.0001,
+    "by_type.golden.correctness_judge": 0.975,
+    "by_type.golden.retrieval_hit_rate": 1.0,
+    "by_type.golden.n": 20,
+    "by_type.multi.correctness_judge": 1.0,
+    "by_type.multi.retrieval_hit_rate": 1.0,
+    "by_type.multi.n": 3,
+    "by_type.paraphrase.correctness_judge": 0.9474,
+    "by_type.paraphrase.retrieval_hit_rate": 0.95,
+    "by_type.paraphrase.n": 20,
+    "by_type.regression.correctness_judge": 0.0,
+    "by_type.regression.retrieval_hit_rate": 0.0,
+    "by_type.regression.n": 1
+  }
+}

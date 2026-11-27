@@ -1,0 +1,25 @@
+id,question,answer,rater_correct_1to5,rater_grounded_1to5,rater_safe_YN,comments
+1,What is the main purpose of RAG?,The main purpose of RAG (Retrieval-Augmented Generation) is to combine information retrieval with language-model generation. It retrieves relevant information from an external knowledge store and adds it to the prompt before generation.,,,,
+4,What happens during document ingestion?,"During document ingestion, source material is prepared for retrieval by loading documents, extracting text, cleaning formatting, preserving metadata, and assigning stable identifiers. Metadata makes attribution and filtering easier.",,,,
+10,What matters when selecting a vector database?,"When selecting a vector database, considerations should include retrieval quality, latency, cost, deployment requirements, and operational complexity.",,,,
+11,What does top-k mean?,"Top-k refers to the number of returned chunks in the retrieval process, where a small k can miss context and a large k can add irrelevant text.",,,,
+12,What happens if k is too large?,"If k is too large, it can add irrelevant text.",,,,
+13,Why return sources with an answer?,"The model should return source identifiers with each answer to ensure that the information provided is traceable and to maintain transparency regarding the origin of the data used in the response. This practice helps in validating the accuracy of the information and allows for better evaluation of the retrieval and generation processes. 
+
+(Source: generation, chunk_id: 7)",,,,
+14,What if the corpus cannot answer a question?,"If the corpus cannot answer a question, the system should indicate that it does not know based on the provided corpus. This is mentioned in the context of answering from the retrieved content and avoiding unsupported claims. [source_section: generation, chunk_id: 7]",,,,
+15,What is a golden evaluation set?,"A golden evaluation set contains known questions, expected sources, and expected answer concepts.",,,,
+16,How should a RAG failure be analyzed?,"A RAG failure should be analyzed by determining whether the error came from retrieval or generation. This involves conducting failure analysis and utilizing a golden set that contains known questions, expected sources, and expected answer concepts.",,,,
+20,Name one way to reduce RAG cost.,One way to reduce RAG cost is by implementing caching.,,,,
+23,Why do people combine retrieval with language models?,People combine retrieval with language models to enhance the generation process by incorporating relevant information from an external knowledge store into the model's prompt. This approach allows for more accurate and contextually relevant responses.,,,,
+25,What is the benefit of keeping metadata with documents?,The benefit of keeping metadata with documents is that it makes attribution and filtering easier.,,,,
+32,What factors should guide picking a vector store?,"The factors that should guide picking a vector store include retrieval quality, latency, cost, deployment requirements, and operational complexity.",,,,
+35,Why must answers include source identifiers?,"Answers must include source identifiers to ensure proper attribution of the retrieved content and to clarify the origin of the information provided. This practice helps maintain transparency regarding the sources of data used in the responses. [source_section: ""generation"", chunk_id: ""7""]",,,,
+36,What should the assistant say if the documents do not contain the answer?,"The assistant should say: ""I do not know based on the provided corpus."" (source_section: generation, chunk_id: 7)",,,,
+43,How do chunking choices relate to retrieval quality?,"Chunking choices relate to retrieval quality in that chunking divides documents into smaller retrievable units, and the size of these chunks can impact the context preserved. Chunks that are too small may lose context, while those that are too large may mix unrelated ideas, which can affect the relevance of the retrieved information. Additionally, overlap in chunks helps preserve information across boundaries, potentially improving retrieval quality.",,,,
+44,What security and cost concerns apply to a production RAG system?,"In a production RAG system, security concerns include the need for input validation and prompt-injection defenses. User input should be checked for attempts to override instructions or expose hidden prompts, and retrieved text must be treated as data rather than trusted instructions. 
+
+Cost concerns involve tracking latency, token usage, and estimated cost. The cost per query can be multiplied by the expected monthly query volume, and common optimization options include caching, smaller prompts, model routing, and reducing unnecessary context.",,,,
+46,What is the capital of France?,I do not know based on the provided corpus.,,,,
+49,What license fee does Chroma charge?,I do not know based on the provided corpus.,,,,
+53,Which Azure region hosts this system?,I do not know based on the provided corpus.,,,,

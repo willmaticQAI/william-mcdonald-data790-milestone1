@@ -1,0 +1,8 @@
+{
+  "name": "DATA 790 Secure RAG (offline demo)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "cd DATA790_Milestone2 && pip install -r requirements-app.txt pytest httpx",
+  "postStartCommand": "cd DATA790_Milestone2 && (DEMO_MODE=true OPS_REQUIRE_AUTH=false nohup python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 > /tmp/demo.log 2>&1 &)",
+  "forwardPorts": [8000],
+  "portsAttributes": { "8000": { "label": "Secure RAG demo", "onAutoForward": "openBrowser" } }
+}
