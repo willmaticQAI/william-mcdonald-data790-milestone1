@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import Principal, resolve_principal
 from .ratelimit import SlidingWindowLimiter
+from .usage import DailyCap
 from .config import Settings
 from dataclasses import replace
 
@@ -69,6 +70,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
         settings = replace(settings, llm_guard=False, chat_model="offline-demo",
                            embed_model="offline-hash", chat_model_large="", router_enabled=False)
     limiter = SlidingWindowLimiter(settings.rate_limit_per_min)
+    daily = DailyCap(0 if settings.demo_mode else settings.daily_query_cap)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -147,6 +149,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
                 "versions": request.app.state.metrics.build_info,
                 "router_enabled": settings.router_enabled and bool(settings.chat_model_large),
                 "cache_enabled": settings.cache_enabled, "llm_guard": settings.llm_guard, "demo_mode": settings.demo_mode,
+                "daily_usage": daily.snapshot(),
                 "security_events": rag.security_counters()}
 
     @app.post("/query", response_model=QueryResponse)
@@ -156,6 +159,10 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
         if rag is None or not rag.ready:
             raise HTTPException(503, "service_not_ready")
         metrics: Metrics = request.app.state.metrics
+        if not daily.available():
+            metrics.record("rate_limited", 0.0)
+            raise HTTPException(429, {"error": "daily_limit_reached"},
+                                headers={"Retry-After": "3600"})
         request_id = uuid.uuid4().hex[:12]
         start = time.perf_counter()
 
@@ -185,6 +192,8 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
         ct = sum(u["completion_tokens"] for u in usage)
         cost = sum(u["cost_usd"] for u in usage)
         metrics.record("ok", total_s, usage=usage, cache_hit=result["cache_hit"], cost_usd=cost)
+        if not result["cache_hit"]:
+            daily.record()
         emit("ok", support=result["support"], cache_hit=result["cache_hit"], model=result["model"],
              prompt_tokens=pt, completion_tokens=ct, cost_usd=round(cost, 8),
              latency_ms=round(total_s * 1000), pii_types=result["pii_redacted_types"])

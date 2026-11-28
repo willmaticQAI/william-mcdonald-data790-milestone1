@@ -68,6 +68,7 @@ class Settings:
     jwt_audience: str = "data790-secure-rag-api"
     require_auth: bool = False     # True -> anonymous callers get 401 (production)
     rate_limit_per_min: int = 30   # per identity; 0 disables
+    daily_query_cap: int = 0       # global real-model queries per UTC day; 0 disables (ignored in demo mode)
     ops_require_auth: bool | None = None  # /metrics + /metrics/summary need `staff`; None -> follow require_auth
     chat_model_large: str = ""    # used by the router for complex queries (empty = router off)
     router_enabled: bool = False
@@ -105,6 +106,7 @@ class Settings:
             jwt_audience=env("JWT_AUDIENCE", cls.jwt_audience),
             require_auth=env("REQUIRE_AUTH", "false").lower() in {"1", "true", "yes"},
             rate_limit_per_min=int(env("RATE_LIMIT_PER_MIN", "30")),
+            daily_query_cap=int(env("DAILY_QUERY_CAP", "0")),
             ops_require_auth=(None if env("OPS_REQUIRE_AUTH") is None
                               else env("OPS_REQUIRE_AUTH", "").lower() in {"1", "true", "yes"}),
             chat_model_large=env("CHAT_MODEL_LARGE", ""),

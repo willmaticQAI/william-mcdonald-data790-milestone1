@@ -3,27 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DATA 790 Secure RAG</title>
+  <title>SecureRAG · William McDonald · DATA 790</title>
+  <meta name="description" content="A secure, observable, cost-aware RAG system by William McDonald (DATA 790).">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-  <main>
-    <h1>DATA 790 Secure RAG</h1>
+<body class="home">
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <nav class="nav">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>SecureRAG</a>
+    <div class="nav-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/ready">Status</a>
+      <a href="https://github.com/willmaticQAI/william-mcdonald-data790-milestone1" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <span id="badge" class="badge" hidden></span>
+      <h1>Ask the course. <span class="grad">Safely.</span></h1>
+      <p class="lead">A retrieval-augmented Q&amp;A system with a security gateway in front of it. Every question is screened, every answer cites its sources.</p>
+      <p class="byline">Designed &amp; built by <strong>William McDonald</strong></p>
+    </section>
+
+    <section class="pipeline" aria-label="How a question is handled">
+      <div class="step"><span class="ico">🛡️</span><b>Screen</b><small>Injection &amp; PII</small></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><span class="ico">🔎</span><b>Retrieve</b><small>Role-checked</small></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><span class="ico">🧠</span><b>Answer</b><small>With citations</small></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><span class="ico">🧹</span><b>Redact</b><small>Output filter</small></div>
+    </section>
+
     <p id="demo" class="demo" hidden>OFFLINE DEMO MODE: no language model is used. Answers are extracted passages and quality is far below the real system. The security gateway, authentication, cache and metrics are the real code.</p>
-    <p class="sub">Ask about RAG concepts. Inputs are screened for prompt injection and PII; answers cite their sources.</p>
-    <p class="meta" id="privacy">Privacy notice: your question is sent to a language-model provider (UNC AI Gateway / Azure OpenAI). Please do not enter personal, student, health or other sensitive information. Obvious personal data is redacted automatically, but redaction is not guaranteed. Security events are logged without your text.</p>
-    <form id="form">
-      <textarea id="question" maxlength="2000" rows="3" placeholder="Try: Why use overlap when chunking?" required></textarea>
-      <button id="go" type="submit">Ask</button>
-    </form>
-    <section id="result" hidden>
-      <h2>Answer</h2>
+
+    <section class="card ask">
+      <form id="form">
+        <label for="question" class="label">Your question</label>
+        <textarea id="question" maxlength="2000" rows="3" placeholder="Try: Why use overlap when chunking?" required></textarea>
+        <div class="examples" id="examples" aria-label="Example questions"></div>
+        <div class="row">
+          <button id="go" type="submit"><span id="go-label">Ask</span></button>
+          <div id="usage" class="usage" hidden>
+            <div class="usage-label"><span id="usage-text"></span></div>
+            <div class="usage-track"><div id="usage-bar" class="usage-bar"></div></div>
+          </div>
+        </div>
+      </form>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="result" class="card answer" hidden>
+      <div class="answer-head"><h2>Answer</h2><span id="support" class="pill"></span></div>
       <p id="answer"></p>
       <p id="meta" class="meta"></p>
+      <h3>Sources</h3>
       <ul id="sources"></ul>
     </section>
-    <p id="error" class="error" role="alert" hidden></p>
+
+    <section class="stats">
+      <div class="stat"><div class="k">Indexed chunks</div><div class="v" id="stat-chunks">–</div></div>
+      <div class="stat"><div class="k">Model</div><div class="v small" id="stat-model">–</div></div>
+      <div class="stat"><div class="k">Protections</div><div class="v">4 layers</div></div>
+    </section>
+
+    <p class="meta privacy" id="privacy">Privacy notice: your question is sent to a language-model provider (UNC AI Gateway / Azure OpenAI). Please do not enter personal, student, health or other sensitive information. Obvious personal data is redacted automatically, but redaction is not guaranteed. Security events are logged without your text.</p>
   </main>
+
+  <footer class="footer">
+    <div>Built by <strong>William McDonald</strong> · DATA 790 Advanced AI Frameworks in Production · Fall 2026</div>
+    <div class="meta">Educational proof of concept, not certified for production use. Source on <a href="https://github.com/willmaticQAI/william-mcdonald-data790-milestone1" target="_blank" rel="noopener">GitHub</a>.</div>
+  </footer>
   <script src="/static/app.js"></script>
 </body>
 </html>
