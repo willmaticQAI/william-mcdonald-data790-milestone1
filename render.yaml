@@ -1,8 +1,13 @@
-# Render Blueprint: free, keyless offline-demo deployment of the secure RAG service.
+# Render Blueprint: live deployment of the secure RAG service (free plan, one instance).
 # Must sit at the ROOT of the GitHub repo Render deploys from.
-# The real model is NOT enabled here: no UNC_AI_API_KEY is set, so DEMO_MODE stays true.
-# To enable it (owner only, key entered in the Render dashboard, never in git):
-#   see DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md
+#
+# Live-model configuration. The API key is a SECRET: it is declared below with `sync: false`
+# and must be entered by the owner in the Render dashboard (Environment tab). It never goes
+# in git. See DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md.
+#
+# DEMO_FALLBACK=true keeps the public site useful if the key or the model gateway fails: it
+# then serves the clearly labeled offline demo (the banner says why) instead of a 503. To force
+# the keyless demo on purpose, set DEMO_MODE=true.
 services:
   - type: web
     name: secure-rag-demo
@@ -16,12 +21,20 @@ services:
       - key: PORT                 # the Dockerfile CMD listens on 8000
         value: "8000"
       - key: DEMO_MODE
-        value: "true"
-      - key: REQUIRE_AUTH
         value: "false"
-      - key: OPS_REQUIRE_AUTH     # lets /dashboard and /metrics open for the demo
-        value: "false"
+      - key: UNC_AI_API_KEY
+        sync: false               # secret: set in the Render dashboard
       - key: LLM_GUARD
+        value: "true"             # the configuration evaluated in the report
+      - key: DEMO_FALLBACK
+        value: "true"
+      - key: DAILY_QUERY_CAP      # global real-model queries per UTC day (in memory; resets on restart)
+        value: "100"
+      - key: RATE_LIMIT_PER_MIN   # per client
+        value: "10"
+      - key: REQUIRE_AUTH         # public site: anonymous callers get the public role
+        value: "false"
+      - key: OPS_REQUIRE_AUTH     # false so the dashboard is viewable; set true (and JWT_SECRET) to lock it
         value: "false"
       - key: ANONYMIZED_TELEMETRY
         value: "False"

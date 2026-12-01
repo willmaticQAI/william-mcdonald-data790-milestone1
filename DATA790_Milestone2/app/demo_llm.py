@@ -56,7 +56,8 @@ class OfflineDemoLLM:
             question = user.split("\n\nUSER_QUESTION:\n", 1)[1].split("\n\nAnswer using", 1)[0]
         except (IndexError, ValueError):
             return ChatResult("I do not know based on the provided corpus.", 1, 1, "offline-demo")
-        q = set(_words(question))
+        # Redaction placeholders ("[REDACTED:EMAIL]") are not part of what the user is asking about.
+        q = set(_words(re.sub(r"\[REDACTED:[A-Z_]+\]", " ", question)))
         best, best_score = None, 0.0
         for c in chunks:
             overlap = len(q & set(_words(c["content"])))

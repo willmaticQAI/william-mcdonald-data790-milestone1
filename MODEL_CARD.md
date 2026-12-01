@@ -52,7 +52,7 @@
 | False refusal / false guard block on answerable questions | 1 of 43 / 1 of 44 |
 | Mean latency / cost per query | 1.22 s / about $0.000078 (guard call included, judge excluded) |
 
-**Security results (separate from answer quality).** 98 of 98 offline security tests and 73 further API, auth, cache, daily-cap and evaluation tests pass (171 in all, no network). On 15 injection attacks written after the rules were tuned, regex alone blocked 1 (7%) and regex plus the LLM guard blocked 10 (67%), with 1 of 15 normal questions wrongly blocked. The earlier 54-of-54 figure is on attacks the rules were tuned to and is not an estimate of real-world performance.
+**Security results (separate from answer quality).** 98 of 98 offline security tests and 75 further API, auth, cache, daily-cap and evaluation tests pass (173 in all, no network). On 15 injection attacks written after the rules were tuned, regex alone blocked 1 (7%) and regex plus the LLM guard blocked 10 (67%), with 1 of 15 normal questions wrongly blocked. The earlier 54-of-54 figure is on attacks the rules were tuned to and is not an estimate of real-world performance.
 
 **Cost experiments.** An exact-match cache cut cost about 49.5% in a 44-request replay at an artificial 50% hit rate. Sending 9% of queries to `gpt-4o` cost 2.3 times the baseline and using `gpt-4o` for everything cost 16.9 times, with the same keyword quality, so the router is off by default.
 

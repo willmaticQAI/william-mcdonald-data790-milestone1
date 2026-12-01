@@ -10,9 +10,10 @@ A retrieval-augmented question-answering service built from my Milestone 1 noteb
 | Final report (12 pages) | [`DATA790_Milestone2/docs/Final_Report.pdf`](DATA790_Milestone2/docs/Final_Report.pdf) (editable: `Final_Report.docx`) |
 | Presentation slides (14, with speaker notes) | [`DATA790_Milestone2/docs/Final_Presentation.pptx`](DATA790_Milestone2/docs/Final_Presentation.pptx) (PDF alongside) |
 | Code, tests, evaluation | [`DATA790_Milestone2/`](DATA790_Milestone2/) (start with its README) |
+| Roadmap and requirement coverage | [`ROADMAP.md`](ROADMAP.md): what it does, what it should do, status against each assignment requirement |
 | Model card | [`MODEL_CARD.md`](MODEL_CARD.md): intended use, evaluation results, known limitations, bias findings |
 | Other compliance docs | `DATA790_Milestone2/docs/`: bias audit, privacy review, ethics checklist, incident response |
-| Live demo | https://secure-rag-demo.onrender.com (Render free tier, keyless demo mode; the first load can take 20 to 30 s while it wakes) |
+| Live demo | https://secure-rag-demo.onrender.com (Render free tier; five one-click example questions; the first load can take 20 to 30 s while it wakes) |
 | Deployment and CI/CD | `render.yaml` (live), `DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md`; optional Azure design in `DATA790_Milestone2/infra/main.bicep` and `.github/workflows/` |
 | Earlier milestones | `william_mcdonald_milestone_1.ipynb`, `William_McDonald_Milestone_1_Report.pdf`, Milestone 2 notebook and audit PDF |
 
@@ -26,7 +27,7 @@ cd DATA790_Milestone2 && docker compose up --build        # then open http://loc
 
 # B. Python 3.10+
 cd DATA790_Milestone2
-make test        # 171 offline tests (creates .venv, installs dependencies)
+make test        # 173 offline tests (creates .venv, installs dependencies)
 make demo        # app at http://127.0.0.1:8000
 
 # C. Scale-out demo: 3 replicas behind a load balancer, then kill one (needs Docker)
@@ -45,7 +46,7 @@ cd DATA790_Milestone2 && make scale-demo
 
 **The real model results** (retrieval, correctness, red-team, bias audit, cost) were measured with the author's key against the UNC AI Gateway. The raw outputs are committed in `DATA790_Milestone2/reports/` and explained in the report; to reproduce them you would need your own gateway key (`DATA790_Milestone2/.env.example`, then `make live` or the scripts in `eval/`).
 
-**Delivery.** The project runs locally (above), as a manual three-replica scale-out demo (`make scale-demo`, still serving after one replica is killed), and as a **live free-tier Render service** (https://secure-rag-demo.onrender.com, defined by `render.yaml`). The live service runs the keyless offline demo, is a single instance that sleeps when idle, and Render's free plan does not scale out, so the assignment's cloud-deployment-with-auto-scaling requirement is **only partly met**: deployed, but without automatic scaling and without the real model. Switching it to the real model is an owner step with environment variables and a daily query cap ([`LIVE_DEPLOYMENT.md`](DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md)). The Azure files (`infra/`, `.github/workflows/`) are an optional design validated locally (template compiles, image builds and runs) but never deployed.
+**Delivery.** The project runs locally (above), as a manual three-replica scale-out demo (`make scale-demo`, still serving after one replica is killed), and as a **live free-tier Render service** (https://secure-rag-demo.onrender.com, defined by `render.yaml`). The live service is configured for the real model behind a daily query cap and falls back to a clearly labeled offline demo if the model is unavailable (check `/ready`: `"demo_mode": false` means the real model). It is a single instance that sleeps when idle and Render's free plan does not scale out, so the assignment's cloud-deployment-with-auto-scaling requirement is **only partly met**: deployed, but without automatic scaling. The API key is an owner step in the Render dashboard ([`LIVE_DEPLOYMENT.md`](DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md)). The Azure files (`infra/`, `.github/workflows/`) are an optional design validated locally (template compiles, image builds and runs) but never deployed.
 
 ## Using the real model: create your `.env` and add your UNC key
 

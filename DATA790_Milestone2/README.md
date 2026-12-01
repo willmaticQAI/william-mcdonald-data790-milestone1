@@ -331,7 +331,7 @@ Azure Container Apps (autoscaling 1-5 replicas on concurrent requests, health pr
 - **Headline live results (2026-11-22):** retrieval hit 0.955, judged correctness 0.942 (self-judged, noisy), abstention accuracy 10/10, 1 false abstention and 1 false guard block, ~$0.000078/query.
 - **Findings that changed the code:** the PII name redactor missed names with diacritics, apostrophes and non-Latin scripts and the common capitalized label "Student name:" (18/33 -> 33/33 after fix); a rephrased question exposes a retrieval miss (kept as a regression case); my first judge prompt wrongly credited a refusal (fixed).
 - **Compliance docs:** [model card](../MODEL_CARD.md), [bias audit](docs/BIAS_AUDIT.md), [privacy review](docs/PRIVACY_REVIEW.md), [re-scored ethical checklist](docs/ETHICAL_CHECKLIST.md), [incident response](docs/INCIDENT_RESPONSE.md). The UI now carries a privacy notice.
-- **Not done:** human ratings (sheet is blank), independent red team, evaluation on non-course data, CI-run live evaluation. Tests: `python -m pytest -q tests tests_app` -> 171 offline tests.
+- **Not done:** human ratings (sheet is blank), independent red team, evaluation on non-course data, CI-run live evaluation. Tests: `python -m pytest -q tests tests_app` -> 173 offline tests.
 
 ## Offline demo mode (no API key)
 
@@ -343,4 +343,4 @@ Do not push from the course-wide folder. Run `bash scripts/prepare_publish.sh`: 
 
 ## Live deployment (Render)
 
-The service is live at https://secure-rag-demo.onrender.com (free tier, defined by `../render.yaml`): Docker runtime, `/health` check, auto-deploy from `main`. It runs the keyless offline demo, as one instance that sleeps when idle; there is no auto-scaling. A global daily cap on real-model queries (`DAILY_QUERY_CAP`, `app/usage.py`) protects the key if the owner enables the real model. Step-by-step, with caveats: [`docs/LIVE_DEPLOYMENT.md`](docs/LIVE_DEPLOYMENT.md).
+The service is live at https://secure-rag-demo.onrender.com (free tier, defined by `../render.yaml`): Docker runtime, `/health` check, auto-deploy from `main`. It is configured for the real model, falling back to a labeled offline demo if the model is unavailable (`DEMO_FALLBACK`), as one instance that sleeps when idle; there is no auto-scaling. A global daily cap on real-model queries (`DAILY_QUERY_CAP`, `app/usage.py`) protects the key if the owner enables the real model. Step-by-step, with caveats: [`docs/LIVE_DEPLOYMENT.md`](docs/LIVE_DEPLOYMENT.md).

@@ -14,7 +14,10 @@ def test_ready_without_key_and_flags_demo():
         d = c.get("/ready").json()
         assert d["status"] == "ready" and d["demo_mode"] is True and d["llm_guard"] is False
         assert d["versions"]["chat_model"] == "offline-demo"
-        assert "OFFLINE DEMO MODE" in c.get("/").text
+        page = c.get("/").text
+        assert 'id="starters"' in page and "/static/app.js" in page      # one-click example questions
+        js = c.get("/static/app.js").text
+        assert "Offline demo mode" in js and js.count("q: ") == 5         # banner text + exactly 5 starters
 
 
 def test_answers_in_corpus_question_with_sources_and_label():
@@ -55,3 +58,12 @@ def test_index_not_reused_across_embedders(tmp_path):
     RAGService(s, FakeLLM()).build_index()           # 64-dim vectors
     rag = RAGService(s, OfflineDemoLLM())            # 512-dim vectors: must rebuild, not crash
     assert rag.build_index() > 0
+
+
+def test_demo_answers_a_question_that_contains_an_email():
+    """The starter 'Why use overlap? Contact me at <email>' must still be answered: redaction
+    placeholders must not dilute the match between question and passage."""
+    with client() as c:
+        d = c.post("/query", json={"question": "Why use overlap? Contact me at jane.doe@example.com"}).json()
+        assert "EMAIL" in d["pii_redacted_types"]
+        assert d["answer"].startswith("(offline demo, extractive)")

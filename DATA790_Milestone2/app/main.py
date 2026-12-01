@@ -76,6 +76,8 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
     async def lifespan(app: FastAPI):
         configure_logging()
         app.state.init_error = None
+        app.state.fallback_reason = None
+        app.state.live_settings = settings   # settings actually in effect (differs after a fallback)
         corpus_version = "none"
         try:
             app.state.rag = RAGService(settings, llm or (OfflineDemoLLM() if settings.demo_mode
@@ -92,10 +94,25 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
                 detail += f": {exc}"
             app.state.init_error = detail
             log.error("startup failed", extra={"fields": {"error": detail}})
+            if settings.demo_fallback and not settings.demo_mode:
+                # Keep the public site useful: serve the labeled offline demo instead of 503.
+                # Recovery needs a restart/redeploy once the real model works again.
+                try:
+                    fb = replace(settings, demo_mode=True, llm_guard=False, chat_model="offline-demo",
+                                 embed_model="offline-hash", chat_model_large="", router_enabled=False)
+                    fb_rag = RAGService(fb, OfflineDemoLLM())
+                    fb_rag.build_index(sections)
+                    app.state.rag, app.state.live_settings = fb_rag, fb
+                    app.state.fallback_reason = detail
+                    corpus_version = fb_rag.corpus_version
+                    log.error("falling back to offline demo", extra={"fields": {"reason": detail}})
+                except Exception as fb_exc:  # noqa: BLE001
+                    log.error("fallback failed", extra={"fields": {"error": type(fb_exc).__name__}})
+        eff = app.state.live_settings
         app.state.metrics = Metrics({
-            "app_version": APP_VERSION, "git_sha": settings.git_sha,
+            "app_version": APP_VERSION, "git_sha": eff.git_sha,
             "prompt_version": PROMPT_VERSION, "corpus_version": corpus_version,
-            "chat_model": settings.chat_model, "embed_model": settings.embed_model})
+            "chat_model": eff.chat_model, "embed_model": eff.embed_model})
         yield
 
     app = FastAPI(title="DATA 790 Secure RAG", version=APP_VERSION, lifespan=lifespan)
@@ -148,13 +165,16 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
             return JSONResponse({"status": "not_ready",
                                  "reason": request.app.state.init_error or "starting"},
                                 status_code=503)
+        eff = request.app.state.live_settings
         return {"status": "ready", "chunks": rag.chunk_count,
-                "chat_model": settings.chat_model, "embed_model": settings.embed_model,
-                "chunk_strategy": settings.chunk_strategy,
+                "chat_model": eff.chat_model, "embed_model": eff.embed_model,
+                "chunk_strategy": eff.chunk_strategy,
                 "versions": request.app.state.metrics.build_info,
-                "router_enabled": settings.router_enabled and bool(settings.chat_model_large),
-                "cache_enabled": settings.cache_enabled, "llm_guard": settings.llm_guard, "demo_mode": settings.demo_mode,
-                "daily_usage": daily.snapshot(),
+                "router_enabled": eff.router_enabled and bool(eff.chat_model_large),
+                "cache_enabled": eff.cache_enabled, "llm_guard": eff.llm_guard, "demo_mode": eff.demo_mode,
+                "fallback": request.app.state.fallback_reason is not None,
+                "fallback_reason": request.app.state.fallback_reason,
+                "daily_usage": (DailyCap(0).snapshot() if eff.demo_mode else daily.snapshot()),
                 "security_events": rag.security_counters()}
 
     @app.post("/query", response_model=QueryResponse)
@@ -164,7 +184,8 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
         if rag is None or not rag.ready:
             raise HTTPException(503, "service_not_ready")
         metrics: Metrics = request.app.state.metrics
-        if not daily.available():
+        counts_toward_cap = not request.app.state.live_settings.demo_mode  # demo answers cost nothing
+        if counts_toward_cap and not daily.available():
             metrics.record("rate_limited", 0.0)
             raise HTTPException(429, {"error": "daily_limit_reached"},
                                 headers={"Retry-After": "3600"})
@@ -197,7 +218,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
         ct = sum(u["completion_tokens"] for u in usage)
         cost = sum(u["cost_usd"] for u in usage)
         metrics.record("ok", total_s, usage=usage, cache_hit=result["cache_hit"], cost_usd=cost)
-        if not result["cache_hit"]:
+        if counts_toward_cap and not result["cache_hit"]:
             daily.record()
         emit("ok", support=result["support"], cache_hit=result["cache_hit"], model=result["model"],
              prompt_tokens=pt, completion_tokens=ct, cost_usd=round(cost, 8),

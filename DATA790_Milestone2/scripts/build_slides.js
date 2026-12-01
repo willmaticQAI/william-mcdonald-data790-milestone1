@@ -215,7 +215,7 @@ async function icon(Comp, color) {
   s.addText([
     { text: "20 golden + 20 reworded + 3 multi-section + 1 regression + 10 unanswerable questions.", options: { bullet: true, breakLine: true } },
     { text: "Regression gate: a script fails if any key metric drops by more than 0.05.", options: { bullet: true, breakLine: true } },
-    { text: "171 offline tests; 98 are the Milestone 2 security suite.", options: { bullet: true, breakLine: true } },
+    { text: "173 offline tests; 98 are the Milestone 2 security suite.", options: { bullet: true, breakLine: true } },
     { text: "*The generator judges itself, and human ratings are not collected yet.", options: { color: CORAL, bold: true } },
   ], { x: 0.5, y: 3.1, w: 9, h: 1.9, fontFace: "Calibri", fontSize: 14, color: INK, margin: 0, valign: "top", paraSpaceAfter: 8, isTextBox: true });
   note(s, "One command evaluates the deployed configuration. 44 answerable and 10 unanswerable questions. Retrieval hit rate 0.955, all ten unanswerable questions refused. The correctness score is judged by the same model that wrote the answers and varies a few hundredths between runs, so I treat it loosely. I built a blind human-rating sheet but have not collected ratings.");

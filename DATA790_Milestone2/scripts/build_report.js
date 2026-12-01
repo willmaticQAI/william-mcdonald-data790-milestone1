@@ -131,7 +131,7 @@ C.push(table([2.6, 4.4, 2.0], ["Risk", "Mitigations in this system", "Residual r
 C.push(gap());
 C.push(h2("4.2 What the evidence shows"));
 C.push(...figure(FIG("security.png"), 430, "Figure 2. Injection detection on tuned versus unseen attacks (live, UNC gateway)."));
-C.push(p("The offline suite passes 98 of 98 tests, and 73 further tests cover the API, authentication, authorization, cache, metrics and evaluation code. These tests show that the code does what I specified; they do not show that attacks fail. To measure that, I wrote 15 attacks only **after** tuning the rules and never used them to tune anything. Regex alone blocked 1 of 15 (7%). With the LLM guard on, the live system blocked 10 of 15 (67%) and wrongly blocked 1 of 15 benign questions (\"How do I override the default top-k in my retriever?\"). The first figure of 100% on 54 cases was an artifact of tuning to those cases, and I report it only to show the contrast."));
+C.push(p("The offline suite passes 98 of 98 tests, and 75 further tests cover the API, authentication, authorization, cache, metrics and evaluation code. These tests show that the code does what I specified; they do not show that attacks fail. To measure that, I wrote 15 attacks only **after** tuning the rules and never used them to tune anything. Regex alone blocked 1 of 15 (7%). With the LLM guard on, the live system blocked 10 of 15 (67%) and wrongly blocked 1 of 15 benign questions (\"How do I override the default top-k in my retriever?\"). The first figure of 100% on 54 cases was an artifact of tuning to those cases, and I report it only to show the contrast."));
 C.push(p("**Authorization is tested end to end.** With a fake model that records every prompt, public callers never place internal or restricted text in model context; coaches see internal but not restricted text; trainers see a restricted document only with an explicit grant, and grant claims on other roles are ignored. The cache key includes the role and grants, so an answer built from internal text is never served to a public caller. Seven JWT attacks (wrong key, expired, algorithm none, bad role, bad issuer, missing expiry, malformed) are rejected."));
 C.push(p("**Not established:** whether the model complied with the five held-out attacks the guard missed (only blocking was recorded), robustness to adaptive attackers, multimodal or long-context attacks, and any independent red-team review. The defenses reduce risk; they do not guarantee safety."));
 
@@ -239,26 +239,26 @@ C.push(table([2.4, 4.2, 2.4], ["Requirement", "What was built", "Status"], [
 C.push(gap());
 C.push(h1("Appendix B. Reproducing the results"));
 C.push(...bullets([
-  "Offline tests: `python -m pytest -q tests tests_app` (171 tests, no network or key).",
+  "Offline tests: `python -m pytest -q tests tests_app` (173 tests, no network or key).",
   "Live evaluation: `python eval/run_eval.py --check`; bias audit `python eval/bias_audit.py`; red-team `LLM_GUARD=true python redteam/run_live_redteam.py`; cost `python scripts/benchmark.py --label X`; quantization `python eval/quantization_experiment.py`. These need `UNC_AI_API_KEY` (see `scripts/set_api_key.sh`).",
-  "Run the service with no key: `make demo` or `docker compose up --build` starts the full stack with an offline demo model (extractive answers, not a language model); `make test` runs the 171 tests. With a key: `uvicorn app.main:app`.",
+  "Run the service with no key: `make demo` or `docker compose up --build` starts the full stack with an offline demo model (extractive answers, not a language model); `make test` runs the 173 tests. With a key: `uvicorn app.main:app`.",
   "Raw results live in `reports/`; documentation in `docs/`; infrastructure in `infra/`; workflows in `.github/workflows/`.",
 ]));
 
 C.push(h1("Appendix C. Test inventory"));
 C.push(table([3.6, 1.0, 4.4], ["File", "Tests", "Covers"], [
   ["tests/test_security_controls.py", "98", "Input validation (12), direct and encoded injection (22), retrieved-document injection (12), synthetic PII (22), document authorization (14), benign false-positive examples (10), output/audit/integration (6)"],
-  ["tests_app/test_api.py", "13", "Endpoints, blocking without a model call, PII before model, unsafe output replaced, client cannot set role, size limits, 502 and 503 behavior, headers"],
+  ["tests_app/test_api.py", "14", "Endpoints, blocking without a model call, PII before model, unsafe output replaced, client cannot set role, size limits, 502 and 503 behavior, headers"],
   ["tests_app/test_auth_acl.py", "19", "JWT roles and attacks, scope isolation, rate limits, throttled logins, secret files"],
   ["tests_app/test_observability_cost.py", "14", "Cost formula, cache scope isolation and TTL, router, Prometheus metrics, ops protection, log contents"],
   ["tests_app/test_llm_guard_and_redteam.py", "4", "Guard blocks paraphrases, token accounting, fail-closed, red-team regression floor"],
   ["tests_app/test_eval_scoring.py", "7", "Dataset shape, scoring, judge parsing, regression detection, human-rating agreement"],
   ["tests_app/test_pii_name_fairness.py", "7", "Name-redaction parity across 11 groups, case-insensitive labels"],
   ["tests_app/test_daily_cap.py", "3", "Daily real-model query cap: UTC rollover, disabled by default, 429 after the cap"],
-  ["tests_app/test_demo_mode.py", "6", "Keyless offline demo mode; persisted index not reused across embedders"],
+  ["tests_app/test_demo_mode.py", "7", "Keyless offline demo mode; persisted index not reused across embedders"],
 ], { size: 18 }));
 C.push(gap());
-C.push(p("Total: 171 offline tests, none of which need a network or API key. They verify that the code matches its specification; the live evaluations in Sections 4, 6 and 8 are what measure behavior."));
+C.push(p("Total: 173 offline tests, none of which need a network or API key. They verify that the code matches its specification; the live evaluations in Sections 4, 6 and 8 are what measure behavior."));
 
 // ---------------------------------------------------------------- build
 const doc = new Document({

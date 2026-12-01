@@ -77,6 +77,7 @@ class Settings:
     cache_max_entries: int = 512
     git_sha: str = "unknown"
     demo_mode: bool = False        # offline, key-free demo model (NOT the real LLM)
+    demo_fallback: bool = False    # if the real model cannot start, serve the offline demo (clearly labeled) instead of 503
     llm_guard: bool = False        # extra LLM injection classifier (semantic; +1 call/query)
 
     @property
@@ -116,6 +117,7 @@ class Settings:
             cache_max_entries=int(env("CACHE_MAX_ENTRIES", "512")),
             git_sha=env("GIT_SHA", "unknown"),
             demo_mode=env("DEMO_MODE", "false").lower() in {"1", "true", "yes"},
+            demo_fallback=env("DEMO_FALLBACK", "false").lower() in {"1", "true", "yes"},
             llm_guard=env("LLM_GUARD", "false").lower() in {"1", "true", "yes"},
             self_rag=env("SELF_RAG", "false").lower() in {"1", "true", "yes"},
         )
