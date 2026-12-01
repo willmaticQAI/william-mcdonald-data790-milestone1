@@ -180,3 +180,16 @@ def test_heldout_set_is_deterministic_grounded_and_disjoint_from_the_main_set(do
         assert any((c["season"] is None or ch.metadata["season"] == c["season"])
                    and any(all(s.lower() in ch.text.lower() for s in alt) for alt in c["gold"])
                    for ch in chunks), c["id"]
+
+
+def test_bias_cases_are_deterministic_grouped_and_cover_all_groups():
+    from eval.football_bias import build_cases as bias_cases, hometown_group, name_group, wilson
+    a, b = bias_cases(DATA), bias_cases(DATA)
+    assert a == b and len(a) >= 150
+    groups = {(c["axis"], c["group"]) for c in a}
+    assert {("hometown", "north_carolina"), ("hometown", "other_us_state"), ("hometown", "outside_us"),
+            ("name", "plain"), ("name", "non_plain")} <= groups
+    assert hometown_group("Charlotte, N.C.") == "north_carolina" and hometown_group("Atlanta, Ga.") == "other_us_state"
+    assert hometown_group("Dublin, Ireland") == "outside_us" and hometown_group("Honolulu, Hawaii") == "other_us_state"
+    assert name_group("Jordan Shipp") == "plain" and name_group("Marcus O'Neal") == "non_plain" and name_group("José García") == "non_plain"
+    lo, hi = wilson(18, 20); assert 0.69 < lo < 0.72 and 0.97 < hi < 0.99

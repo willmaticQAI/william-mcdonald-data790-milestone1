@@ -30,6 +30,9 @@ gh secret set UNC_AI_API_KEY --repo willmaticQAI/william-mcdonald-data790-milest
 | `Build index` | Actions tab, Run workflow | chunks and embeds the football data and commits `index/` so the service starts fast |
 | `Evaluation` | Actions tab, Run workflow | retrieval comparison and end-to-end answer evaluation; results are an artifact named `evaluation-results`; the run fails if accuracy regresses more than 0.05 against `eval/baseline.json` (tested: pass in run 46747910834, fail in run 46750839824) |
 
+## Alerting
+`ops/alerts.yml` defines seven Prometheus alert rules on the exported metrics (model errors, server errors, block and auth-failure spikes, spend, latency, service down). They are **not wired**: the Render free service has no Prometheus or Alertmanager attached, so nothing pages anyone. To enable them, scrape `/metrics` with Prometheus or Grafana Cloud, load the file under `rule_files:` and route alerts to email or Slack.
+
 ## Caveats
 - The daily cap and the rate limiter are per process; a restart resets the cap.
 - Anyone with the URL can spend the daily quota; the cap and rate limit bound it.

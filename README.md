@@ -81,7 +81,8 @@ DATA790_Milestone2/
   app/                       FastAPI service: ingest/, search.py, rag.py, auth, cache, metrics, UI (static/)
   milestone2_security/       security gateway (validation, injection rules, PII, access control)
   data/football/             the UNC football data and its provenance (README inside)
-  eval/, redteam/            question set, retrieval and answer evaluation, attack cases
+  eval/, redteam/            question set, retrieval, answer and bias evaluation, attack cases
+  ops/alerts.yml            Prometheus alert rules (defined, not wired to a pager)
   tests/, tests_app/         103 security tests; API, ingestion, search and evaluation tests
   docs/                      architecture, cloud, evaluation, bias, privacy, ethics, incident response
   archive/                   earlier phases: milestone reports and the course-material version (not current)

@@ -1,0 +1,29 @@
+name: Bias audit
+
+# Roster-question accuracy by player group (hometown region, plain vs non-plain names) on the deployed
+# configuration. Needs the repository secret UNC_AI_API_KEY; costs a few cents of model calls.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DATA790_Milestone2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-app.txt
+      - name: Football bias audit
+        env:
+          UNC_AI_API_KEY: ${{ secrets.UNC_AI_API_KEY }}
+        run: python -m eval.football_bias --out reports/football_bias.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bias-results
+          path: DATA790_Milestone2/reports/*.json

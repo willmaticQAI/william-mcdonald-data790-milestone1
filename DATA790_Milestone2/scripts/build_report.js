@@ -240,7 +240,7 @@ C.push(bullets([
   "A false decline on a coaches question and one wrong box-score leader remain unexplained.",
   "Red-team and fairness measurements on the football system are limited to the evaluation questions and earlier-version results.",
   "The data are a snapshot; there is no refresh pipeline.",
-  "No alerting: metrics and a dashboard exist, but nothing pages anyone; and there is no auto-scaling (one free instance; deliberately out of scope).",
+  "Alerting is defined but not wired: `ops/alerts.yml` holds seven Prometheus alert rules (model errors, server errors, block spike, auth-failure spike, spend, latency, service down) on the exported metrics, but no Prometheus or Alertmanager is attached to the Render service, so nothing pages anyone; and there is no auto-scaling (one free instance; deliberately out of scope).",
   "Provenance: answers show cited passages but do not mark which sentences come from them versus the model's own knowledge; sentence-level attribution is the next step and would help with the wrong box-score answer.",
 ]));
 

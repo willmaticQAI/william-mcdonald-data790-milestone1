@@ -1,0 +1,62 @@
+# Prometheus alerting rules for the metrics the service exports at /metrics.
+# Status: DEFINED, NOT WIRED. The live Render service has no Prometheus or Alertmanager attached, so nothing
+# pages anyone today. To enable: scrape https://<service>/metrics with Prometheus (or Grafana Cloud's free
+# tier), load this file under `rule_files:`, and route alerts to email or Slack in Alertmanager.
+# Metric names come from app/metrics.py; thresholds are starting points for a low-traffic class project.
+groups:
+  - name: unc-football-rag
+    rules:
+      - alert: UpstreamModelErrors
+        expr: sum(rate(rag_requests_total{outcome="upstream_error"}[5m])) / sum(rate(rag_requests_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "More than 5% of requests fail at the model gateway"
+          action: "Check /ready for the reason (AuthenticationError means the gateway key was rotated; update the Render and GitHub secrets)."
+
+      - alert: ServerErrors
+        expr: sum(rate(rag_requests_total{outcome="error"}[5m])) > 0
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Unhandled errors in the service"
+          action: "Read the JSON logs for error events; roll back to the last good commit if it started after a deploy."
+
+      - alert: InjectionBlockSpike
+        expr: sum(rate(rag_requests_total{outcome="blocked"}[10m])) > 0.2
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: "Sustained spike in blocked requests (possible attack)"
+          action: "Check /metrics/summary for the dominant rag_blocked_total category; lower RATE_LIMIT_PER_MIN if one source dominates."
+
+      - alert: AuthFailureSpike
+        expr: sum(rate(rag_requests_total{outcome="unauthorized"}[10m])) > 0.2
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: "Sustained spike in unauthorized requests"
+          action: "Rotate JWT_SECRET if tokens may have leaked (all tokens become invalid)."
+
+      - alert: SpendRate
+        expr: sum(increase(rag_cost_usd_total[1h])) > 0.25
+        labels: { severity: warn }
+        annotations:
+          summary: "Model spend above $0.25 in an hour (the daily cap should keep this near $0.06 per day)"
+          action: "Lower DAILY_QUERY_CAP or suspend the service; check for a cache-bypass or a loop."
+
+      - alert: SlowAnswers
+        expr: histogram_quantile(0.95, sum(rate(rag_request_latency_seconds_bucket[10m])) by (le)) > 8
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: "p95 answer latency above 8 seconds (normal is about 1.5 s; the first request after idle is slower)"
+          action: "Check gateway status; check whether the instance is restarting."
+
+      - alert: ServiceDown
+        expr: up{job="unc-football-rag"} == 0
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "The service is not answering scrapes"
+          action: "Open the Render dashboard; redeploy the last good commit; remember the free tier sleeps when idle."
