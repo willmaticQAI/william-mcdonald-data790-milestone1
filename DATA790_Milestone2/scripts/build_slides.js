@@ -69,6 +69,13 @@ tbl(s, [["Question set", "Configuration", "Accuracy", "Cost / query"],
   ["Held-out (68)", "record + hybrid", "0.956", "$0.0002"]], { colW: [3.2, 3.4, 2.6, 2.7] });
 bullets(s, ["Routing fix lifted 0.940 to 1.000; held-out set written afterward is the honest number"], { y: 5.4, h: 1, size: 18 });
 
+s = slide("The regression gate works both ways", "Baseline: accuracy 1.000 (main set, section + hybrid, LLM guard on)");
+tbl(s, [["Run", "What changed", "Accuracy", "Result"],
+  ["46747910834", "Nothing (unchanged system)", "1.000", "Passed: no regressions vs baseline"],
+  ["46750839824", "Prompt deliberately broken on a temporary branch (since deleted)", "0.361", "Failed: exit code 1"]], { colW: [2.2, 5.2, 1.6, 2.9] });
+bullets(s, ["Fails if accuracy, answerable accuracy or decline accuracy drops more than 0.05, or false-decline / false-block rises more than 0.05",
+  "In the failing run: false-decline rate 0.726 against a baseline of 0.000"], { y: 4.3, h: 2.2, size: 18 });
+
 s = slide("What still goes wrong", "Held-out misses");
 bullets(s, ["Wide receivers coach: declined although the right passage was retrieved (generation false decline)",
   "Notre Dame 2022 rushing leader: wrong player (28 yards) when the leader had 36",
