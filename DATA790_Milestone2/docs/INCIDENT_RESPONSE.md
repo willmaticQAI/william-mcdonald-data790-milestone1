@@ -8,3 +8,5 @@
 | **Suspected data exposure** | Stop traffic (`az containerapp ingress disable`), preserve Log Analytics, rotate gateway and JWT keys, assess what the logs record (no raw prompts by design), notify the course instructor / data owner |
 
 Severity: S1 confirmed leak of restricted content; S2 sustained abuse or outage; S3 isolated block/false-positive complaints. Roll back by redeploying a previous commit SHA. After resolution write a blameless postmortem: timeline, root cause, detection gap, new regression test (add the attack to `redteam/cases.py`). Owner: William McDonald (sole maintainer).
+
+**Render (live demo).** To stop spend or abuse immediately, set `DEMO_MODE=true` in the service's Environment tab (the real model stops being called) or suspend the service. Rotate the gateway key if it may have leaked. A global daily cap (`DAILY_QUERY_CAP`) limits real-model queries per UTC day but resets on restart.

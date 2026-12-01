@@ -2,7 +2,7 @@
 
 **Student:** William McDonald | **Course:** DATA 790, Advanced AI Frameworks in Production, Fall 2026
 
-A retrieval-augmented question-answering service built from my Milestone 1 notebook (RAG baseline) and Milestone 2 security gateway, extended with an API, authentication, observability, cost controls, an evaluation framework, compliance documentation, and Azure deployment code.
+A retrieval-augmented question-answering service built from my Milestone 1 notebook (RAG baseline) and Milestone 2 security gateway, extended with an API, authentication, observability, cost controls, an evaluation framework, compliance documentation, a live free-tier Render deployment, and optional Azure deployment code.
 
 ## Deliverables
 | Deliverable | Location |
@@ -12,7 +12,8 @@ A retrieval-augmented question-answering service built from my Milestone 1 noteb
 | Code, tests, evaluation | [`DATA790_Milestone2/`](DATA790_Milestone2/) (start with its README) |
 | Model card | [`MODEL_CARD.md`](MODEL_CARD.md): intended use, evaluation results, known limitations, bias findings |
 | Other compliance docs | `DATA790_Milestone2/docs/`: bias audit, privacy review, ethics checklist, incident response |
-| Infrastructure and CI/CD | `DATA790_Milestone2/infra/main.bicep`, `.github/workflows/` |
+| Live demo | https://secure-rag-demo.onrender.com (Render free tier, keyless demo mode; the first load can take 20 to 30 s while it wakes) |
+| Deployment and CI/CD | `render.yaml` (live), `DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md`; optional Azure design in `DATA790_Milestone2/infra/main.bicep` and `.github/workflows/` |
 | Earlier milestones | `william_mcdonald_milestone_1.ipynb`, `William_McDonald_Milestone_1_Report.pdf`, Milestone 2 notebook and audit PDF |
 
 ## For the instructor: run it locally (about 3 minutes, no API key)
@@ -25,7 +26,7 @@ cd DATA790_Milestone2 && docker compose up --build        # then open http://loc
 
 # B. Python 3.10+
 cd DATA790_Milestone2
-make test        # 168 offline tests (creates .venv, installs dependencies)
+make test        # 171 offline tests (creates .venv, installs dependencies)
 make demo        # app at http://127.0.0.1:8000
 
 # C. Scale-out demo: 3 replicas behind a load balancer, then kill one (needs Docker)
@@ -44,7 +45,7 @@ cd DATA790_Milestone2 && make scale-demo
 
 **The real model results** (retrieval, correctness, red-team, bias audit, cost) were measured with the author's key against the UNC AI Gateway. The raw outputs are committed in `DATA790_Milestone2/reports/` and explained in the report; to reproduce them you would need your own gateway key (`DATA790_Milestone2/.env.example`, then `make live` or the scripts in `eval/`).
 
-Delivery is **local-only**, plus a manual scale-out demo (`make scale-demo`: three replicas behind nginx, still serving after one is killed; not automatic scaling). The Azure files (`infra/`, `.github/workflows/`) are an optional design that was validated locally (template compiles, image builds and runs) but never deployed, so the assignment's cloud-deployment-with-auto-scaling requirement is not met by a live system.
+**Delivery.** The project runs locally (above), as a manual three-replica scale-out demo (`make scale-demo`, still serving after one replica is killed), and as a **live free-tier Render service** (https://secure-rag-demo.onrender.com, defined by `render.yaml`). The live service runs the keyless offline demo, is a single instance that sleeps when idle, and Render's free plan does not scale out, so the assignment's cloud-deployment-with-auto-scaling requirement is **only partly met**: deployed, but without automatic scaling and without the real model. Switching it to the real model is an owner step with environment variables and a daily query cap ([`LIVE_DEPLOYMENT.md`](DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md)). The Azure files (`infra/`, `.github/workflows/`) are an optional design validated locally (template compiles, image builds and runs) but never deployed.
 
 ## Using the real model: create your `.env` and add your UNC key
 
@@ -76,7 +77,7 @@ To go back to the keyless demo set `DEMO_MODE=true` in `.env` (or delete `.env`)
 ## Honest status
 - **Measured live (UNC AI Gateway):** 54-question evaluation (retrieval hit 0.955, 10/10 correct refusals), cost benchmarks, red-team, bias audit, embedding-quantization test. Results in `DATA790_Milestone2/reports/`.
 - **Security caveat:** regex defenses blocked 1 of 15 unseen attacks; with an LLM guard 10 of 15, with one false positive. Not a guarantee.
-- **Not done:** **no cloud deployment or measured auto-scaling (local-only by decision)**; the Azure Bicep and workflows are an optional design, validated locally (Bicep compiles, workflows and Dockerfile lint clean, container built and run) but never deployed; no human ratings collected; corpus is ten course paragraphs, not athlete data.
+- **Not done:** **no automatic scaling** (the live Render service is one free-tier instance in demo mode, and the real model is not enabled there by default); the Azure Bicep and workflows are an optional design, validated locally but never deployed; no human ratings collected; corpus is ten course paragraphs, not athlete data.
 
 ## Layout
 ```

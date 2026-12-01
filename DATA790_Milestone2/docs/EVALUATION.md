@@ -11,7 +11,7 @@ python eval/pii_name_fairness.py           # PII redaction parity across name or
 python eval/human_eval.py make|score       # blind human-rating kit
 python redteam/run_redteam.py              # offline red-team; redteam/run_live_redteam.py live
 python scripts/benchmark.py --label X      # cost / latency / cache runs
-python -m pytest -q tests tests_app        # 168 offline tests
+python -m pytest -q tests tests_app        # 171 offline tests
 ```
 
 Runs are timestamped with prompt, corpus and model versions in each report. The regression gate is run locally; it is **not** wired into CI because it needs the model key and costs money.
@@ -63,4 +63,4 @@ Live replay of 44 requests (`reports/benchmarks/`): cache off $0.0000618/query, 
 `reports/human_eval_sheet.csv` holds 20 blind samples. **No human ratings have been collected yet**, so human-judge agreement is unreported. Fill the three rating columns and run `python eval/human_eval.py score`.
 
 ## 5. Regression-test evidence
-`eval/baseline.json` records these metrics; `--check` fails on a drop >0.05 in hit rate, MRR, correctness, faithfulness or abstention accuracy, or a rise >0.05 in false-abstention / false-block rates. 168 offline tests guard the code paths.
+`eval/baseline.json` records these metrics; `--check` fails on a drop >0.05 in hit rate, MRR, correctness, faithfulness or abstention accuracy, or a rise >0.05 in false-abstention / false-block rates. 171 offline tests guard the code paths.

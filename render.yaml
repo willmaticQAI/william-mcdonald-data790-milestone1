@@ -1,6 +1,8 @@
 # Render Blueprint: free, keyless offline-demo deployment of the secure RAG service.
 # Must sit at the ROOT of the GitHub repo Render deploys from.
 # The real model is NOT enabled here: no UNC_AI_API_KEY is set, so DEMO_MODE stays true.
+# To enable it (owner only, key entered in the Render dashboard, never in git):
+#   see DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md
 services:
   - type: web
     name: secure-rag-demo

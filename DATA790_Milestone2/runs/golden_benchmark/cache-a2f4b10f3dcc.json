@@ -1,0 +1,36 @@
+{
+  "run_id": "a2f4b10f3dcc",
+  "experiment": "golden_benchmark",
+  "run_name": "cache",
+  "git_sha": "1416948",
+  "params": {
+    "cache": "True",
+    "router": "False",
+    "guard": "False",
+    "repeat": "2",
+    "synthetic": "False",
+    "prompt_version": "dff335fbd5",
+    "chat_model": "gpt-4o-mini",
+    "chat_model_large": "",
+    "build_app_version": "0.3.0",
+    "build_git_sha": "unknown",
+    "build_prompt_version": "dff335fbd5",
+    "build_corpus_version": "f24d47c2da",
+    "build_chat_model": "gpt-4o-mini",
+    "build_embed_model": "text-embedding-3-small"
+  },
+  "metrics": {
+    "requests": 44,
+    "ok": 44,
+    "cost_per_query_usd": 3.12375e-05,
+    "total_cost_usd": 0.00137445,
+    "avg_tokens": 171.22727272727272,
+    "p50_ms": 449.6939999953611,
+    "p95_ms": 878.4942079946632,
+    "cache_hit_rate": 0.5,
+    "keyword_quality_cold_pass": 0.9090909090909091,
+    "large_model_share": 0.0
+  },
+  "started_utc": "2026-11-22T04:45:15Z",
+  "finished_utc": "2026-11-22T04:45:15Z"
+}

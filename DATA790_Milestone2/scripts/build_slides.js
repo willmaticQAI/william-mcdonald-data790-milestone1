@@ -75,7 +75,7 @@ async function icon(Comp, color) {
     [ic.eye, "Monitoring, versioning", "JSON logs, Prometheus, run tracking", "Done locally"],
     [ic.dollar, "Cost optimization", "Cache, router, quantization tested", "Measured"],
     [ic.scale, "Compliance docs", "Model card, bias audit, privacy review", "Done"],
-    [ic.cloud, "Cloud + autoscaling", "Local scale-out demo; Azure design only", "Manual scaling only"],
+    [ic.cloud, "Cloud + autoscaling", "Live on Render (free); scaled out locally", "Deployed, no auto-scaling"],
   ];
   reqs.forEach(([data, head, body, status], i) => {
     const col = i % 3, row = Math.floor(i / 3);
@@ -87,7 +87,7 @@ async function icon(Comp, color) {
     s.addText(status, { x: x + 0.2, y: y + 1.25, w: 2.5, h: 0.3, fontFace: "Calibri", fontSize: 12, bold: true, color: i === 5 ? CORAL : TEAL, margin: 0, isTextBox: true });
   });
   s.addText("Also: a 54-question evaluation framework with a regression gate.", { x: 0.5, y: 5.0, w: 8, h: 0.3, fontFace: "Calibri", fontSize: 12, color: MUTED, margin: 0, isTextBox: true });
-  note(s, "The rubric asks for six things. Five exist and were measured. I chose local-only delivery, so the cloud deployment with auto-scaling requirement is not met; the Azure code exists only as a design, and I will say so plainly. Scope: the corpus is ten course paragraphs, not athlete data, because real athlete data needs approvals I do not have.");
+  note(s, "The rubric asks for six things. Five exist and were measured. The service is live on Render's free tier, but as one instance in keyless demo mode, so the cloud auto-scaling requirement is only partly met; the Azure code exists only as a design, and I will say so plainly. Scope: the corpus is ten course paragraphs, not athlete data, because real athlete data needs approvals I do not have.");
 
   // 3 ---------------------------------------------------------------- architecture
   s = pres.addSlide({ masterName: "CONTENT" });
@@ -215,7 +215,7 @@ async function icon(Comp, color) {
   s.addText([
     { text: "20 golden + 20 reworded + 3 multi-section + 1 regression + 10 unanswerable questions.", options: { bullet: true, breakLine: true } },
     { text: "Regression gate: a script fails if any key metric drops by more than 0.05.", options: { bullet: true, breakLine: true } },
-    { text: "168 offline tests; 98 are the Milestone 2 security suite.", options: { bullet: true, breakLine: true } },
+    { text: "171 offline tests; 98 are the Milestone 2 security suite.", options: { bullet: true, breakLine: true } },
     { text: "*The generator judges itself, and human ratings are not collected yet.", options: { color: CORAL, bold: true } },
   ], { x: 0.5, y: 3.1, w: 9, h: 1.9, fontFace: "Calibri", fontSize: 14, color: INK, margin: 0, valign: "top", paraSpaceAfter: 8, isTextBox: true });
   note(s, "One command evaluates the deployed configuration. 44 answerable and 10 unanswerable questions. Retrieval hit rate 0.955, all ten unanswerable questions refused. The correctness score is judged by the same model that wrote the answers and varies a few hundredths between runs, so I treat it loosely. I built a blind human-rating sheet but have not collected ratings.");
@@ -255,12 +255,12 @@ async function icon(Comp, color) {
 
   // 12 --------------------------------------------------------------- deployment
   s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "Deployment: local, with an Azure design");
+  title(s, "Deployment: live on Render, scaled out locally");
   const checks = [
     [ic.check, "Bicep compiles, no warnings"], [ic.check, "Workflows and Dockerfile lint clean"],
     [ic.check, "Image builds; runs non-root; health OK"], [ic.check, "Injection blocked; metrics protected in container"],
     [ic.check, "3 replicas + load balancer; survives a killed replica"],
-    [ic.times, "No cloud deployment (local-only)"], [ic.warn, "Automatic scaling, alerts, OIDC login: never run"],
+    [ic.check, "Live on Render: free tier, keyless demo mode"], [ic.warn, "No auto-scaling: one instance, sleeps idle"],
   ];
   checks.forEach(([data, t], i) => {
     const y = 1.25 + i * 0.52;
@@ -271,19 +271,19 @@ async function icon(Comp, color) {
   s.addText([
     { text: "Design", options: { bold: true, color: NAVY, fontFace: "Cambria", fontSize: 16, breakLine: true } },
     { text: "Local: compose, nginx, 3 replicas", options: { bullet: true, breakLine: true } },
-    { text: "Azure: Container Apps, 1 to 5", options: { bullet: true, breakLine: true } },
+    { text: "Render free tier (live); Azure design", options: { bullet: true, breakLine: true } },
     { text: "Scale at 20 concurrent requests", options: { bullet: true, breakLine: true } },
     { text: "OIDC deploy, no stored Azure secret", options: { bullet: true, breakLine: true } },
     { text: "Post-deploy smoke tests", options: { bullet: true, breakLine: true } },
     { text: "Est. $15-25 per month", options: { bullet: true } },
   ], { x: 6.2, y: 1.45, w: 3.1, h: 3.3, fontFace: "Calibri", fontSize: 13.5, color: INK, margin: 0, valign: "top", paraSpaceAfter: 7, isTextBox: true });
-  note(s, "Honest status. I chose local-only delivery: the instructor runs it with docker compose or make demo, no key needed. The Azure template compiles and the pipelines lint, and I built and ran the container locally, which caught the permissions bug. I did not deploy, so the cloud auto-scaling requirement is not met. What I can show is manual scale-out: three replicas behind a load balancer, and the service keeps answering when one is killed.");
+  note(s, "Honest status. The service is live on Render's free tier at secure-rag-demo.onrender.com, in keyless demo mode, as one instance that sleeps when idle. The instructor can also run it with docker compose or make demo, and make scale-demo shows three replicas surviving a killed one. The Azure template compiles and the pipelines lint, but I never deployed it, so there is no automatic scaling. The real model is an owner step with a daily cap.");
 
   // 13 --------------------------------------------------------------- limitations
   s = pres.addSlide({ masterName: "CONTENT" });
   title(s, "What I would do next");
   const nxt = [
-    ["Close the gaps", ["Deploy to a cloud, verify autoscaling", "Collect the 20 human ratings", "Use an independent judge model"]],
+    ["Close the gaps", ["Autoscaling cloud run; real model live", "Collect the 20 human ratings", "Use an independent judge model"]],
     ["Harden security", ["Train a classifier for injection", "Measure whether the model obeyed attacks", "Independent red team, real SSO"]],
     ["Scale the domain", ["Larger approved corpus", "Hybrid search for rephrased questions", "NER for unlabeled PII"]],
   ];
@@ -293,7 +293,7 @@ async function icon(Comp, color) {
     s.addText(h, { x: x + 0.2, y: 1.45, w: 2.45, h: 0.5, fontFace: "Cambria", fontSize: 17, bold: true, color: NAVY, margin: 0, isTextBox: true });
     s.addText(items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })), { x: x + 0.2, y: 2.05, w: 2.45, h: 2.0, fontFace: "Calibri", fontSize: 13.5, color: INK, margin: 0, valign: "top", paraSpaceAfter: 10, isTextBox: true });
   });
-  note(s, "The limits: ten-paragraph corpus, no cloud deployment, self-judging, no human ratings, and an injection defense that does not generalize well. The next steps follow directly from those.");
+  note(s, "The limits: ten-paragraph corpus, no auto-scaling, self-judging, no human ratings, and an injection defense that does not generalize well. The next steps follow directly from those.");
 
   // 14 --------------------------------------------------------------- conclusion
   s = pres.addSlide({ masterName: "DARK" });

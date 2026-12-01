@@ -323,7 +323,7 @@ Observation: the question "Why should a RAG system return sources with its answe
 
 Azure Container Apps (autoscaling 1-5 replicas on concurrent requests, health probes, non-root image from ACR via managed identity), Log Analytics with scheduled-query alerts, and GitHub Actions (`../.github/workflows/ci.yml` tests, dependency audit, container smoke test, Bicep compile; `deploy.yml` OIDC login, two-pass Bicep deploy, ACR build, post-deploy smoke tests including "injection blocked" and "metrics not public"). Infrastructure is in `infra/main.bicep`; architecture diagram, one-time setup, runbook and cost projection are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
-**Status: validated locally, not deployed.** Bicep compiles cleanly, actionlint and hadolint pass, and the container image was built and exercised locally (non-root, healthy, readiness, injection blocked, metrics protected, persistent volume). Nothing has run against a real Azure subscription or GitHub Actions. Treat the first CI run as the real validation. Behind the Azure ingress the container starts uvicorn with `--proxy-headers` so rate limiting sees client IPs; limits and cache remain per replica.
+**Status: Azure design validated locally, never deployed.** (The live deployment is on Render; see the Live deployment section below.) Bicep compiles cleanly, actionlint and hadolint pass, and the container image was built and exercised locally (non-root, healthy, readiness, injection blocked, metrics protected, persistent volume). Nothing has run against a real Azure subscription or GitHub Actions. Treat the first CI run as the real validation. Behind the Azure ingress the container starts uvicorn with `--proxy-headers` so rate limiting sees client IPs; limits and cache remain per replica.
 
 ## Phase 5: evaluation framework and compliance documentation
 
@@ -331,7 +331,7 @@ Azure Container Apps (autoscaling 1-5 replicas on concurrent requests, health pr
 - **Headline live results (2026-11-22):** retrieval hit 0.955, judged correctness 0.942 (self-judged, noisy), abstention accuracy 10/10, 1 false abstention and 1 false guard block, ~$0.000078/query.
 - **Findings that changed the code:** the PII name redactor missed names with diacritics, apostrophes and non-Latin scripts and the common capitalized label "Student name:" (18/33 -> 33/33 after fix); a rephrased question exposes a retrieval miss (kept as a regression case); my first judge prompt wrongly credited a refusal (fixed).
 - **Compliance docs:** [model card](../MODEL_CARD.md), [bias audit](docs/BIAS_AUDIT.md), [privacy review](docs/PRIVACY_REVIEW.md), [re-scored ethical checklist](docs/ETHICAL_CHECKLIST.md), [incident response](docs/INCIDENT_RESPONSE.md). The UI now carries a privacy notice.
-- **Not done:** human ratings (sheet is blank), independent red team, evaluation on non-course data, CI-run live evaluation. Tests: `python -m pytest -q tests tests_app` -> 168 offline tests.
+- **Not done:** human ratings (sheet is blank), independent red team, evaluation on non-course data, CI-run live evaluation. Tests: `python -m pytest -q tests tests_app` -> 171 offline tests.
 
 ## Offline demo mode (no API key)
 
@@ -340,3 +340,7 @@ Azure Container Apps (autoscaling 1-5 replicas on concurrent requests, health pr
 ## Publishing to GitHub (for the author)
 
 Do not push from the course-wide folder. Run `bash scripts/prepare_publish.sh`: it clones the project's own GitHub repository into a separate folder, copies this project in (never `.env`, virtualenvs or caches), aborts if your real key or JWT secret appears in any file, stages the changes and shows them. It never commits or pushes; you review, then `git commit` and `git push` yourself. The repository is public.
+
+## Live deployment (Render)
+
+The service is live at https://secure-rag-demo.onrender.com (free tier, defined by `../render.yaml`): Docker runtime, `/health` check, auto-deploy from `main`. It runs the keyless offline demo, as one instance that sleeps when idle; there is no auto-scaling. A global daily cap on real-model queries (`DAILY_QUERY_CAP`, `app/usage.py`) protects the key if the owner enables the real model. Step-by-step, with caveats: [`docs/LIVE_DEPLOYMENT.md`](docs/LIVE_DEPLOYMENT.md).

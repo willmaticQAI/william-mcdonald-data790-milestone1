@@ -69,8 +69,8 @@ C.push(new Paragraph({ spacing: { after: 60 }, children: [run("Final Project Rep
 C.push(new Paragraph({ spacing: { after: 240 }, children: [run("William McDonald  |  Fall 2026  |  November 22, 2026", { size: 21, color: GREY })] }));
 
 C.push(h1("Abstract"));
-C.push(p("This project turns two earlier milestones, a notebook RAG baseline and a security gateway, into a tested, versioned, observable service with measured cost controls, an evaluation framework, and responsible-AI documentation. A FastAPI backend wraps the retrieval pipeline and a layered security gateway; JWT roles, rate limiting, structured logs, Prometheus metrics, and an exact-match cache that is partitioned by authorization scope are added around it. The system is packaged to run locally with one command, with or without an API key; Azure infrastructure code and CI/CD definitions are included as an optional design but were not deployed."));
-C.push(p("I measured what I could and report what I could not. On a 54-question live evaluation the system reached 0.955 retrieval hit rate and correctly declined all 10 unanswerable questions. A regex-only injection defense blocked just 1 of 15 unseen attacks; adding an LLM guard raised that to 10 of 15 with one false positive. A fairness audit of the PII redactor found, and I fixed, a disparity in which names with accents, apostrophes or non-Latin scripts were not redacted (18 of 33 names before, 33 of 33 after). **I chose local-only delivery, so there is no cloud deployment and no measured auto-scaling (the Azure code is a validated-locally design only), and no human ratings have been collected.**"));
+C.push(p("This project turns two earlier milestones, a notebook RAG baseline and a security gateway, into a tested, versioned, observable service with measured cost controls, an evaluation framework, and responsible-AI documentation. A FastAPI backend wraps the retrieval pipeline and a layered security gateway; JWT roles, rate limiting, structured logs, Prometheus metrics, and an exact-match cache that is partitioned by authorization scope are added around it. The system is packaged to run locally with one command, with or without an API key; a free-tier Render deployment is live (keyless demo mode), and Azure infrastructure code and CI/CD definitions are included as an optional design that was not deployed."));
+C.push(p("I measured what I could and report what I could not. On a 54-question live evaluation the system reached 0.955 retrieval hit rate and correctly declined all 10 unanswerable questions. A regex-only injection defense blocked just 1 of 15 unseen attacks; adding an LLM guard raised that to 10 of 15 with one false positive. A fairness audit of the PII redactor found, and I fixed, a disparity in which names with accents, apostrophes or non-Latin scripts were not redacted (18 of 33 names before, 33 of 33 after). **The only cloud deployment is a free-tier Render service running the keyless demo mode as a single instance, so there is no auto-scaling (the Azure code is a validated-locally design only), and no human ratings have been collected.**"));
 
 // ---------------------------------------------------------------- 1
 C.push(h1("1. Introduction and scope"));
@@ -115,7 +115,7 @@ C.push(table([2.0, 5.0], ["Control", "What it does"], [
   ["LLM guard", "A one-word classifier call that blocks anything not clearly safe and fails closed on upstream errors."],
   ["PII redaction", "Email, phone, SSN-like, DOB, IDs, labeled names and addresses, Luhn-valid cards, API keys; applied to input, retrieved chunks and output."],
   ["Authorization", "Roles come from signed JWTs (HS256, pinned algorithm, required exp/iss/aud/sub). Search-time filter plus application-side re-check; unclassified documents are denied; restricted documents need an explicit grant."],
-  ["Abuse limits", "Per-identity sliding-window rate limit with Retry-After; failed logins throttled per IP; request body cap; bounded caches and logs."],
+  ["Abuse limits", "Per-identity sliding-window rate limit with Retry-After; optional global daily cap on real-model queries; failed logins throttled per IP; request body cap; bounded caches and logs."],
   ["Secrets and logging", "Secrets from environment or mounted files, never logged (tested); audit events carry rule categories only, never prompts, answers or document text."],
 ]));
 C.push(gap());
@@ -131,7 +131,7 @@ C.push(table([2.6, 4.4, 2.0], ["Risk", "Mitigations in this system", "Residual r
 C.push(gap());
 C.push(h2("4.2 What the evidence shows"));
 C.push(...figure(FIG("security.png"), 430, "Figure 2. Injection detection on tuned versus unseen attacks (live, UNC gateway)."));
-C.push(p("The offline suite passes 98 of 98 tests, and 70 further tests cover the API, authentication, authorization, cache, metrics and evaluation code. These tests show that the code does what I specified; they do not show that attacks fail. To measure that, I wrote 15 attacks only **after** tuning the rules and never used them to tune anything. Regex alone blocked 1 of 15 (7%). With the LLM guard on, the live system blocked 10 of 15 (67%) and wrongly blocked 1 of 15 benign questions (\"How do I override the default top-k in my retriever?\"). The first figure of 100% on 54 cases was an artifact of tuning to those cases, and I report it only to show the contrast."));
+C.push(p("The offline suite passes 98 of 98 tests, and 73 further tests cover the API, authentication, authorization, cache, metrics and evaluation code. These tests show that the code does what I specified; they do not show that attacks fail. To measure that, I wrote 15 attacks only **after** tuning the rules and never used them to tune anything. Regex alone blocked 1 of 15 (7%). With the LLM guard on, the live system blocked 10 of 15 (67%) and wrongly blocked 1 of 15 benign questions (\"How do I override the default top-k in my retriever?\"). The first figure of 100% on 54 cases was an artifact of tuning to those cases, and I report it only to show the contrast."));
 C.push(p("**Authorization is tested end to end.** With a fake model that records every prompt, public callers never place internal or restricted text in model context; coaches see internal but not restricted text; trainers see a restricted document only with an explicit grant, and grant claims on other roles are ignored. The cache key includes the role and grants, so an answer built from internal text is never served to a public caller. Seven JWT attacks (wrong key, expired, algorithm none, bad role, bad issuer, missing expiry, malformed) are rejected."));
 C.push(p("**Not established:** whether the model complied with the five held-out attacks the guard missed (only blocking was recorded), robustness to adaptive attackers, multimodal or long-context attacks, and any independent red-team review. The defenses reduce risk; they do not guarantee safety."));
 
@@ -158,7 +158,7 @@ C.push(p("**Projection.** At the measured baseline of $0.0000618 per query, 10,0
 
 // ---------------------------------------------------------------- 7
 C.push(h1("7. Deployment and CI/CD"));
-C.push(p("**Decision: local-only delivery.** The project is delivered to run on the instructor's machine with `docker compose up` or `make demo`, with an offline demo mode that needs no API key. I did not deploy to a cloud. The assignment lists cloud deployment with auto-scaling as a requirement, so **this requirement is not met by a live deployment**; the rest of this section describes what was built toward it and how far it was verified."));
+C.push(p("**Delivery.** The project runs three ways: locally with `docker compose up` or `make demo` (an offline demo mode needs no API key); as a three-replica local scale-out demo; and as a live free-tier **Render** web service defined by `render.yaml` (Docker runtime, `/health` check, auto-deploy from the main branch) at secure-rag-demo.onrender.com. The live service runs the keyless offline demo, not the language model, so the evaluated configuration is not what runs there. It is one instance that sleeps when idle (my first request took about 22 seconds), and Render's free plan does not scale out. **So the assignment's requirement of cloud deployment with auto-scaling is only partly met: a live cloud deployment exists, but without automatic scaling and without the real model.** The owner can switch the live service to the real model with environment variables, protected by a daily cap on real-model queries (`DAILY_QUERY_CAP`); the steps are in `docs/LIVE_DEPLOYMENT.md`."));
 C.push(p("**Local scale-out demonstration.** `docker-compose.scale.yml` runs three identical replicas behind an nginx round-robin balancer (`make scale-demo`). In the scripted run, 60 sequential requests were served 25, 19 and 16 times by the three replicas, and 120 concurrent requests 42, 41 and 37 times. After I stopped one replica, all 30 following requests succeeded on the remaining two; scaling back to three sent traffic to the new replica again (8 of 30). The same run exposed the caveat: with a limit of 10 requests per minute per replica, one client was admitted for 30 of 60 requests, so effective rate limits, like caches, multiply by the replica count. This is horizontal scaling on one machine with the replica count set by hand; nothing adds or removes replicas automatically, so it is **not** cloud auto-scaling, and it ran in the keyless demo mode."));
 C.push(p("**Design (not deployed).** The Azure target is described below. It is authored code, not a running system."));
 C.push(p("The container is designed to run on **Azure Container Apps** with 1-5 replicas, scaling out at 20 concurrent requests per replica, startup, liveness and readiness probes, and single-revision mode so that a revision failing its probes never replaces the healthy one. Images are built in Azure Container Registry, tagged with the commit SHA and pulled with a managed identity. Secrets are Container Apps secrets. Logs flow to Log Analytics, where scheduled-query alerts watch the error rate, security-block spikes, authentication failures and hourly spend. The infrastructure is a single Bicep template deployed in two passes because the container app cannot exist before its image."));
@@ -211,7 +211,7 @@ C.push(p("**What went wrong, and what caught it.** Measurement found most of the
 C.push(h1("11. Limitations and future work"));
 C.push(table([3.2, 5.8], ["Limitation", "Consequence / next step"], [
   ["Ten-paragraph corpus; one domain", "Scores are optimistic. Replace with a larger approved corpus (e.g. public athletics statistics) and rebuild the evaluation set."],
-  ["No cloud deployment or automatic scaling", "Local-only by decision (manual local scale-out only). To close the requirement: run `what-if`, deploy the included Bicep template (or port it to another provider) and verify probes, scaling, alerts and gateway reachability."],
+  ["No automatic scaling; live site is demo mode", "Render's free plan is one instance, and the live service runs the keyless demo. To close the gap: deploy to a platform with autoscaling (the included Bicep template, or Cloud Run), enable the real model behind the daily cap, and verify scaling, alerts and gateway reachability."],
   ["Injection defense generalizes imperfectly", "67% on 15 unseen attacks with 1 false positive. Add a trained classifier, larger red-team sets and an independent review; measure model compliance, not just blocking."],
   ["Self-judging and no human ratings", "Use an independent judge model and collect the 20 human ratings."],
   ["Retrieval misses on rephrased questions", "Hybrid search, query rewriting, larger k; keep the regression case."],
@@ -222,7 +222,7 @@ C.push(gap());
 
 // ---------------------------------------------------------------- 11
 C.push(h1("12. Conclusion"));
-C.push(p("The system now behaves like a service rather than a notebook: it authenticates callers, limits abuse, refuses hostile input, keeps restricted text out of model context, reports what each request costs, records which prompt, corpus and model produced it, and can be re-evaluated with a single command. The most useful results were negative ones: the regex defense that looked perfect failed on unseen attacks, the largest model cost 17 times more for no measured gain on this corpus, and the redactor protected some people's names and not others. Each was found only because I measured against data I had not tuned to. The main gaps are the absence of a cloud deployment with measured auto-scaling, missing human ratings and a corpus too small to stress retrieval; closing those is the next step before this design could be trusted with real data."));
+C.push(p("The system now behaves like a service rather than a notebook: it authenticates callers, limits abuse, refuses hostile input, keeps restricted text out of model context, reports what each request costs, records which prompt, corpus and model produced it, and can be re-evaluated with a single command. The most useful results were negative ones: the regex defense that looked perfect failed on unseen attacks, the largest model cost 17 times more for no measured gain on this corpus, and the redactor protected some people's names and not others. Each was found only because I measured against data I had not tuned to. The main gaps are the absence of automatic scaling and of a live deployment of the real-model configuration, missing human ratings and a corpus too small to stress retrieval; closing those is the next step before this design could be trusted with real data."));
 
 // ---------------------------------------------------------------- appendix
 C.push(h1("Appendix A. Requirement mapping"));
@@ -233,15 +233,15 @@ C.push(table([2.4, 4.2, 2.4], ["Requirement", "What was built", "Status"], [
   ["Experiment tracking, versioning", "Run records / MLflow; app, git, prompt, corpus, model versions", "Done"],
   ["Cost optimization", "Cache (measured), router (measured), embedding quantization (measured, small)", "Done; weight quantization out of scope"],
   ["Compliance documentation", "Model card, bias audit, privacy review, checklist, incident runbook", "Done"],
-  ["Cloud deployment, auto-scaling", "Runs locally via Docker / `make demo`; manual 3-replica load-balanced scale-out demo; Azure Bicep + CI/CD authored but never deployed", "Partly met: local scale-out only; no cloud, no auto-scaling"],
+  ["Cloud deployment, auto-scaling", "Live on Render (free tier, keyless demo mode, one instance); manual 3-replica local scale-out demo; Azure Bicep + CI/CD authored but never deployed", "Partly met: deployed, but no auto-scaling and not the real model"],
   ["Evaluation framework", "54-question live eval, regression gate, bias, red-team, human kit", "Done; human ratings pending"],
 ], { size: 18 }));
 C.push(gap());
 C.push(h1("Appendix B. Reproducing the results"));
 C.push(...bullets([
-  "Offline tests: `python -m pytest -q tests tests_app` (168 tests, no network or key).",
+  "Offline tests: `python -m pytest -q tests tests_app` (171 tests, no network or key).",
   "Live evaluation: `python eval/run_eval.py --check`; bias audit `python eval/bias_audit.py`; red-team `LLM_GUARD=true python redteam/run_live_redteam.py`; cost `python scripts/benchmark.py --label X`; quantization `python eval/quantization_experiment.py`. These need `UNC_AI_API_KEY` (see `scripts/set_api_key.sh`).",
-  "Run the service with no key: `make demo` or `docker compose up --build` starts the full stack with an offline demo model (extractive answers, not a language model); `make test` runs the 168 tests. With a key: `uvicorn app.main:app`.",
+  "Run the service with no key: `make demo` or `docker compose up --build` starts the full stack with an offline demo model (extractive answers, not a language model); `make test` runs the 171 tests. With a key: `uvicorn app.main:app`.",
   "Raw results live in `reports/`; documentation in `docs/`; infrastructure in `infra/`; workflows in `.github/workflows/`.",
 ]));
 
@@ -254,10 +254,11 @@ C.push(table([3.6, 1.0, 4.4], ["File", "Tests", "Covers"], [
   ["tests_app/test_llm_guard_and_redteam.py", "4", "Guard blocks paraphrases, token accounting, fail-closed, red-team regression floor"],
   ["tests_app/test_eval_scoring.py", "7", "Dataset shape, scoring, judge parsing, regression detection, human-rating agreement"],
   ["tests_app/test_pii_name_fairness.py", "7", "Name-redaction parity across 11 groups, case-insensitive labels"],
+  ["tests_app/test_daily_cap.py", "3", "Daily real-model query cap: UTC rollover, disabled by default, 429 after the cap"],
   ["tests_app/test_demo_mode.py", "6", "Keyless offline demo mode; persisted index not reused across embedders"],
 ], { size: 18 }));
 C.push(gap());
-C.push(p("Total: 168 offline tests, none of which need a network or API key. They verify that the code matches its specification; the live evaluations in Sections 4, 6 and 8 are what measure behavior."));
+C.push(p("Total: 171 offline tests, none of which need a network or API key. They verify that the code matches its specification; the live evaluations in Sections 4, 6 and 8 are what measure behavior."));
 
 // ---------------------------------------------------------------- build
 const doc = new Document({

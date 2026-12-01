@@ -1,6 +1,6 @@
 # Deployment: Azure Container Apps, CI/CD, monitoring
 
-> **Decision (2026-11-22): delivery is local-only.** Run the project with `docker compose up --build` or `make demo` (see the root README). Everything below is an optional, **undeployed** cloud design kept for reference.
+> **Where it actually runs.** Locally (`docker compose up --build`, `make demo`, `make scale-demo`) and live on Render's free tier (https://secure-rag-demo.onrender.com; see [`LIVE_DEPLOYMENT.md`](LIVE_DEPLOYMENT.md)). Everything below is the optional **Azure** design: authored and validated locally, **never deployed**.
 
 > **Validation status (2026-11-22).**
 > - **Verified locally:** `bicep build` compiles `infra/main.bicep` with no errors or warnings; `actionlint` passes both workflows; `hadolint` passes the Dockerfile; the image **builds and runs** (non-root uid 10001, Docker healthcheck healthy, `/ready` 503 without a key, 200 with a key, injection and paraphrase attacks return 400, `/metrics` returns 403 to anonymous callers, persistent Chroma volume + audit log are writable and the index is reused after restart, no secrets in logs).

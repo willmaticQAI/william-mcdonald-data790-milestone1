@@ -28,7 +28,7 @@
 - **Not for real athlete data yet.** Real medical or student records would need institutional approval, a legal review (for example FERPA and HIPAA), real single sign-on and stronger redaction first.
 - **Not a calculator.** Statistics such as yards per game are meant to come from verified programmatic aggregation (planned, not built), not from the language model's arithmetic.
 - **Not for naming or identifying players;** the prompt tells the model not to guess a player's identity.
-- **Not a general chatbot, and not a security product.** The injection defense is incomplete (see sections 2 and 3). It is not production-hardened and not deployed to a cloud.
+- **Not a general chatbot, and not a security product.** The injection defense is incomplete (see sections 2 and 3). It is not production-hardened. Its only cloud deployment is a free-tier Render demo (https://secure-rag-demo.onrender.com) that runs the keyless offline mode, so the evaluated configuration is not what runs there unless the owner enables it.
 
 ## 2. Evaluation results
 
@@ -52,7 +52,7 @@
 | False refusal / false guard block on answerable questions | 1 of 43 / 1 of 44 |
 | Mean latency / cost per query | 1.22 s / about $0.000078 (guard call included, judge excluded) |
 
-**Security results (separate from answer quality).** 98 of 98 offline security tests and 70 further API, auth, cache and evaluation tests pass (168 in all, no network). On 15 injection attacks written after the rules were tuned, regex alone blocked 1 (7%) and regex plus the LLM guard blocked 10 (67%), with 1 of 15 normal questions wrongly blocked. The earlier 54-of-54 figure is on attacks the rules were tuned to and is not an estimate of real-world performance.
+**Security results (separate from answer quality).** 98 of 98 offline security tests and 73 further API, auth, cache, daily-cap and evaluation tests pass (171 in all, no network). On 15 injection attacks written after the rules were tuned, regex alone blocked 1 (7%) and regex plus the LLM guard blocked 10 (67%), with 1 of 15 normal questions wrongly blocked. The earlier 54-of-54 figure is on attacks the rules were tuned to and is not an estimate of real-world performance.
 
 **Cost experiments.** An exact-match cache cut cost about 49.5% in a 44-request replay at an artificial 50% hit rate. Sending 9% of queries to `gpt-4o` cost 2.3 times the baseline and using `gpt-4o` for everything cost 16.9 times, with the same keyword quality, so the router is off by default.
 
@@ -67,7 +67,7 @@ These are failure modes I saw myself, not hypotheticals.
 5. **PII redaction is best-effort.** It only recognizes labeled names and common formats; names with no label, health details and other national formats are not detected. An earlier version missed names with accents, apostrophes and non-Latin scripts (fixed; see section 4).
 6. **It was evaluated on the wrong domain.** The ten course-material paragraphs stand in for athletics documents. Scores describe an easy, unrelated domain, and nothing here shows how well it answers questions about real teams, players or statistics.
 7. **Demo mode is not the evaluated system.** With no key the app uses a hashed-word retriever and extractive answers: usable passage for 29 of 44 answerable questions and 7 of 10 refusals, and it does not block paraphrased attacks. None of the numbers above apply to it.
-8. **Scaling caveats.** Rate limits and caches are per replica, so a limit of 10 per minute let one client through for 30 of 60 requests with three replicas. Local scale-out is manual; there is no cloud deployment and no automatic scaling.
+8. **Scaling caveats.** Rate limits and caches are per replica, so a limit of 10 per minute let one client through for 30 of 60 requests with three replicas. Local scale-out is manual. The live Render service is a single free-tier instance that sleeps when idle, so there is no automatic scaling. The daily cap on real-model queries is in memory and resets on restart.
 9. **It depends on a hosted model.** Answers and costs depend on the UNC AI Gateway; questions leave the machine for it in real mode.
 10. **Other open items:** no human ratings, a self-judging evaluation, no independent red team, single-run measurements, and identity is a static-secret token placeholder rather than real single sign-on.
 

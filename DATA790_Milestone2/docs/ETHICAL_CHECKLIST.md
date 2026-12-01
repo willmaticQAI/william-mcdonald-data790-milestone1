@@ -24,4 +24,4 @@ Replaces the Lab 13 checklist (2026-11-16: 6 passed / 12 failed / 1 N/A, generat
 | | Environmental impact | **Partial** | tokens/cost/latency measured; no energy/carbon estimate |
 | | Dual use | **Partial** | misuse (injection, extraction) tested and rate-limited; not exhaustive |
 
-Tally: Met 8 (4 qualified) | Partial 9 | Not met 1 | N/A 1. Biggest remaining levers: collect human ratings, run the deployment, independent red-team, representative evaluation data.
+Tally: Met 8 (4 qualified) | Partial 9 | Not met 1 | N/A 1. Biggest remaining levers: collect human ratings, enable and verify the real model on the live deployment, independent red-team, representative evaluation data.

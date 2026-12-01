@@ -1,0 +1,36 @@
+{
+  "run_id": "e6142a58a07b",
+  "experiment": "golden_benchmark",
+  "run_name": "router",
+  "git_sha": "1416948",
+  "params": {
+    "cache": "False",
+    "router": "True",
+    "guard": "False",
+    "repeat": "2",
+    "synthetic": "False",
+    "prompt_version": "dff335fbd5",
+    "chat_model": "gpt-4o-mini",
+    "chat_model_large": "gpt-4o",
+    "build_app_version": "0.3.0",
+    "build_git_sha": "unknown",
+    "build_prompt_version": "dff335fbd5",
+    "build_corpus_version": "f24d47c2da",
+    "build_chat_model": "gpt-4o-mini",
+    "build_embed_model": "text-embedding-3-small"
+  },
+  "metrics": {
+    "requests": 44,
+    "ok": 44,
+    "cost_per_query_usd": 0.00014157727272727272,
+    "total_cost_usd": 0.0062293999999999995,
+    "avg_tokens": 341.65909090909093,
+    "p50_ms": 725.6025840033544,
+    "p95_ms": 950.2407079999102,
+    "cache_hit_rate": 0.0,
+    "keyword_quality_cold_pass": 0.9545454545454546,
+    "large_model_share": 0.09090909090909091
+  },
+  "started_utc": "2026-11-22T05:28:15Z",
+  "finished_utc": "2026-11-22T05:28:15Z"
+}

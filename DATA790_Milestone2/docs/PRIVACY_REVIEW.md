@@ -29,3 +29,6 @@ Scope: the deployed secure RAG service (educational prototype). **Not** approved
 
 ## Decision
 Acceptable for a public-corpus course demonstration. **Not acceptable** for personal or regulated data without the items above.
+
+## Addendum: the live demo
+The public Render service (https://secure-rag-demo.onrender.com) runs the keyless offline mode by default, so no question text is sent to any model provider from it. In that configuration `/metrics`, `/dashboard` and `/docs` are open; they expose counters, not question text. If the owner enables the real model there, the privacy notice applies (questions go to the UNC AI Gateway) and the operations endpoints should be protected (`OPS_REQUIRE_AUTH=true`). See `docs/LIVE_DEPLOYMENT.md`.
