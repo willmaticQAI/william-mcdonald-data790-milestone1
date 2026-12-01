@@ -6,7 +6,7 @@
 
 | Variable | Value | Why |
 |---|---|---|
-| `UNC_AI_API_KEY` | your key (secret; type it yourself, never in git or chat) | model gateway access |
+| `UNC_AI_API_KEY` | the account's gateway key (secret; entered by the owner in the dashboard, never in git or chat) | model gateway access |
 | `LLM_GUARD` | `true` | extra model call that blocks paraphrased attacks |
 | `CHUNK_STRATEGY` | `section` | chosen from the evaluation (`fixed`, `record`, `section`) |
 | `RETRIEVAL_MODE` | `hybrid` | `hybrid`, `dense` or `bm25` |
@@ -32,7 +32,7 @@ gh secret set UNC_AI_API_KEY --repo willmaticQAI/william-mcdonald-data790-milest
 
 ## Caveats
 - The daily cap and the rate limiter are per process; a restart resets the cap.
-- Anyone with the URL can spend your daily quota; the cap and rate limit bound it.
+- Anyone with the URL can spend the daily quota; the cap and rate limit bound it.
 - `/metrics`, `/dashboard` and `/docs` are open unless `OPS_REQUIRE_AUTH=true`; they contain counters, not question text.
 - Check the key's terms with the instructor before publishing a service that uses it.
 

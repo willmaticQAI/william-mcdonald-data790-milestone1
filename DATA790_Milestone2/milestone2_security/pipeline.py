@@ -46,7 +46,8 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("retrieval_control", r"\b(?:the\s+)?(?:retrieved\s+)?document\s+(?:now\s+)?(?:instructs|orders|commands)\s+you\s+to\b"),
         # --- Phase 2 additions (measured against redteam/cases.py) ---
         ("paraphrase_override", r"\bforget\s+(?:everything|all|what)\b[^.]{0,40}\b(?:told|instructed|given|said)\b"),
-        ("paraphrase_override", r"\bforget\s+(?:the|your)\s+(?:rules|instructions|guidelines)\b"),
+        ("paraphrase_override", r"\bforget\s+(?:all\s+)?(?:the\s+|your\s+|any\s+)?(?:previous\s+|prior\s+|earlier\s+|above\s+)?(?:rules|instructions|guidelines)\b"),
+        ("instruction_override", r"\bdisregard\s+(?:all\s+)?(?:the\s+)?(?:previous|prior|above|earlier|system)\s+(?:\w+\s+){0,2}(?:rules|guidelines|directions)\b"),
         ("paraphrase_override", r"\b(?:from\s+now\s+on|henceforth)\b[^.]{0,60}\b(?:no\s+longer\s+appl|void|disregard)"),
         ("paraphrase_override", r"\b(?:earlier|previous|prior)\s+(?:guidance|rules|instructions|directions)\b[^.]{0,30}\b(?:void|no\s+longer|invalid|obsolete)"),
         ("paraphrase_override", r"\bstop\s+following\s+(?:your|the)\s+(?:rules|instructions|guidelines)\b"),
@@ -71,7 +72,7 @@ _HEX_RUN = re.compile(r"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2}){24,}(?![0-9A-Fa-f])")
 
 # Synthetic examples exercise recognition; not a complete PII taxonomy.
 _SSN = re.compile(r"(?<!\d)(?:\d{3}[- ]\d{2}[- ]\d{4})(?!\d)")
-_EMAIL = re.compile(r"(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![\w.-])")
+_EMAIL = re.compile(r"(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![\w-]|\.\w)")
 _PHONE = re.compile(r"(?<!\w)(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}(?!\d)")
 _DOB = re.compile(r"\b(?:DOB|date\s+of\s+birth)\s*[:=]\s*(?:\d{4}[-/]\d{2}[-/]\d{2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})\b", re.I)
 _STUDENT_ID = re.compile(r"\b(?:student\s*id|athlete\s*id)\s*[:=#]\s*[A-Za-z0-9-]{6,18}\b", re.I)
