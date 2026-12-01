@@ -83,6 +83,10 @@ Investigate the false decline on the coaches question; human ratings.
 
 **Regression baseline:** `eval/baseline.json` holds the metrics of the main-set run with section chunks, hybrid search and the LLM guard (accuracy 1.000, from workflow run 46680238712). The `Evaluation` workflow now passes `--check`, so a run fails if accuracy, answerable accuracy or decline accuracy drops more than 0.05 below it, or if the false-decline or false-block rate rises more than 0.05 above it. The held-out run (0.971) passes this gate.
 
+**Gate tested both ways (2026-12-01):**
+- *Pass:* workflow run 46747910834 (section + hybrid, main set) scored accuracy 1.000 and printed `No regressions vs baseline.`
+- *Fail:* run 46750839824 used a temporary branch (since deleted) whose system prompt was deliberately broken to decline every question. It scored accuracy 0.361 (answerable 0.274, false-decline 0.726), printed `accuracy: 0.361 < baseline 1.000 - 0.05` and two more regressions, and the run failed with exit code 1.
+
 ## Limits
 - Questions are templated from the data, so they are cleaner than real user questions.
 - The gold chunk is defined by the same record formats the loaders produce.
