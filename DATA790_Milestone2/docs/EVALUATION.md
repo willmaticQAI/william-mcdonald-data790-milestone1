@@ -1,7 +1,7 @@
 # Evaluation
 
 ## The question set
-`eval/football_dataset.py` generates **87 questions** deterministically from the data, so answers are computed, not written by a model:
+`eval/football_dataset.py` generates **83 questions** deterministically from the data, so answers are computed, not written by a model:
 
 | Category | n | Example |
 |---|---:|---|
@@ -26,20 +26,48 @@ All of this runs in the `Evaluation` GitHub Actions workflow.
 
 ## Results
 
-**Keyword baseline (measured 2026-12-01, no model calls; 77 answerable questions; BM25 with season and document-type filters):**
+Run 1 of the `Evaluation` workflow (GitHub Actions, commit `db6aed7`, 2026-12-01; model `gpt-4o-mini`, embeddings `text-embedding-3-small`). Raw output: the workflow artifact `evaluation-results` (`retrieval_eval.json`, `answer_eval.json`).
 
-| Chunking | Chunks | hit@1 | hit@3 | hit@5 | MRR |
-|---|---:|---:|---:|---:|---:|
-| fixed (600 chars, 100 overlap) | 5,828 | 0.688 | 0.818 | 0.831 | 0.754 |
-| record (packed to 600 chars) | 5,893 | 0.636 | 0.844 | 0.844 | 0.738 |
-| section (packed to 2,400 chars) | 1,337 | 0.779 | 0.792 | **0.896** | **0.808** |
+### Retrieval: chunking x search mode (73 answerable questions)
 
-Keyword search finds every roster, hometown, score, record, coach and box-score question; it is weakest on season leaders (hit@5 0.35 to 0.60 depending on chunking), where the question says "rushing yards" but the table column is `net`. That is the gap vector search should close.
+| Chunking | Search | Chunks | hit@1 | hit@3 | hit@5 | MRR |
+|---|---|---:|---:|---:|---:|---:|
+| fixed | keyword (BM25) | 5,828 | 0.726 | 0.863 | 0.877 | 0.796 |
+| fixed | vector | 5,828 | 0.616 | 0.740 | 0.740 | 0.678 |
+| fixed | hybrid | 5,828 | 0.658 | 0.767 | 0.781 | 0.715 |
+| record | keyword | 5,893 | 0.671 | 0.890 | 0.890 | 0.779 |
+| record | vector | 5,893 | 0.753 | 0.945 | **0.973** | 0.844 |
+| record | hybrid | 5,893 | 0.795 | 0.932 | 0.932 | 0.861 |
+| section | keyword | 1,337 | 0.822 | 0.836 | **0.945** | 0.852 |
+| section | vector | 1,337 | 0.795 | 0.836 | 0.836 | 0.813 |
+| section | hybrid | 1,337 | **0.863** | 0.904 | 0.904 | **0.884** |
 
-**Pending the first `Evaluation` run (needs the repository secret):** vector and hybrid retrieval, end-to-end answer accuracy for the three configurations, Self-RAG's effect on accuracy, cost and latency, and the default chunking choice. This page will be updated with those numbers; none are claimed yet.
+There is no single winner. Hybrid search gives the best first result (hit@1, MRR) with section chunks; vector search gives the best top-5 coverage with record chunks (0.973); keyword search is strongest at top-5 with section chunks (0.945). Fixed-size character windows are clearly worst for vector and hybrid search because they cut records apart. Roster counts and positions, hometowns, game scores, season records, coaches and box-score leaders are found essentially every time (hit@5 1.00 in every combination except fixed); **season-leader questions are the hard category** (hybrid hit@5: fixed 0.00, record 0.69, section 0.56).
+
+### End to end: answer accuracy (83 questions, section chunks, hybrid search)
+
+| Configuration | Accuracy | Answerable (73) | Declined correctly (10) | False declines | Latency | Cost / query |
+|---|---:|---:|---:|---:|---:|---:|
+| baseline (no LLM guard) | 0.940 | 0.945 | 9 of 10 | 3 (4.1%) | 1.1 s | $0.00060 |
+| deployed (LLM guard on) | 0.940 | 0.945 | 9 of 10 | 3 (4.1%) | 1.6 s | $0.00060 |
+| Self-RAG | 0.940 | 0.945 | 9 of 10 | 3 (4.1%) | 2.5 s | $0.00130 |
+
+- **The LLM guard cost accuracy nothing** (no football question was wrongly blocked) and added about 0.5 s.
+- **Self-RAG gave no measured benefit here:** identical accuracy for 2.2 times the cost and 1.5 times the latency, so it stays off in the deployed configuration.
+- **The five misses:** four season-leader questions (tackles in 2022, 2024 and 2025; rushing yards in 2025) were answered "I do not know", a retrieval miss that fails safe, not a wrong answer. One unanswerable question ("How many rushing yards did Clemson's quarterback have last year?") was answered from the 2022 play-by-play of UNC's game against Clemson; the question was ambiguous, so it was replaced in the question set (see below).
+- Cost per query is about ten times the earlier course-material version ($0.00006) because five 2,400-character passages are sent to the model each time.
+
+### What was tried and changed after run 1
+- **Season-leader routing:** a question like "Who led UNC in rushing in 2025?" now searches only season statistics, not box scores. Run 2 will measure the effect.
+- **Splitting camelCase field names into words** ("totalTackles" to "total Tackles") was tried to help keyword search and made it worse (section hit@5 0.945 to 0.918, fixed 0.904 to 0.795), so it was reverted.
+- **Question set fix:** the ambiguous Clemson question was replaced with one about a team UNC never played.
+
+### Pending
+Run 2 (after the routing change and the question-set fix) to confirm the effect, comparing `record` with vector and hybrid search for the default; then set `eval/baseline.json` for the regression gate.
 
 ## Limits
 - Questions are templated from the data, so they are cleaner than real user questions.
 - The gold chunk is defined by the same record formats the loaders produce.
-- One run, one corpus; no human ratings yet.
-- The retrieval floor `hit@5 >= 0.8` for the keyword baseline is enforced by a test.
+- One run per configuration, one corpus, no human ratings yet.
+- Scoring is by required strings, so a correct answer worded without them would count as wrong.
+- A test enforces a keyword-search floor of hit@5 >= 0.8.

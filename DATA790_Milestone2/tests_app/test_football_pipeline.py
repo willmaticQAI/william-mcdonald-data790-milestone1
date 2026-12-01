@@ -110,6 +110,8 @@ def test_query_hints():
     assert kinds_in("Who is the head coach?") == {"coaches"}
     assert kinds_in("How many players are on the 2025 roster?") == {"roster"}
     assert kinds_in("Who led UNC in passing in the 2025 game against Duke?") == {"boxscore"}
+    assert kinds_in("Who led UNC football in rushing yards in 2025?") == {"stats"}          # season table
+    assert kinds_in("Who led UNC in rushing against Duke in 2025?") == {"boxscore"}          # one game
     assert kinds_in("hello there") is None
 
 

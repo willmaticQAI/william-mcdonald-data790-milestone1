@@ -7,14 +7,14 @@
 | Requirement | Status | Evidence | Still needed |
 |---|---|---|---|
 | Ingestion of 3+ file types | Done | JSON, Markdown, CSV loaders; 132 documents | |
-| Multiple chunking strategies, compared | Built; keyword results measured | `docs/EVALUATION.md` | vector and hybrid comparison (Evaluation workflow) |
-| Hybrid search | Built and tested | BM25 + vectors + RRF, `app/search.py` | measured results |
+| Multiple chunking strategies, compared | Done | 3 strategies x 3 search modes, `docs/EVALUATION.md` | re-run after the routing fix |
+| Hybrid search | Done and measured | best first-result quality with section chunks (MRR 0.884) | |
 | Source attribution | Done | every answer lists its passages | |
-| Self-RAG with evaluation metrics | Built; not yet measured | `eval/answer_eval.py` | Evaluation workflow run |
+| Self-RAG with evaluation metrics | Done and measured | no accuracy gain for 2.2x cost, so it stays off | |
 | Security (injection, validation, PII, OWASP) | Done, with limits | 98 security tests, LLM guard, OWASP table | independent red team |
 | Monitoring and dashboard | Done | `/dashboard`, `/metrics`, JSON logs | |
 | Cloud deployment | Live on Render | `render.yaml`, CI | redeploy with the new football build |
-| Evaluation framework, automated tests | Built | 178 tests, 87-question set, regression gate | first full run |
+| Evaluation framework, automated tests | Done; run 1 complete | 178 tests, 83-question set, accuracy 0.940 | run 2, set the regression baseline |
 | Responsible AI (bias, model card, privacy) | Written | `MODEL_CARD.md`, `docs/` | persona audit on football, human ratings |
 | Cost optimization | Cache and daily cap built | scope-safe cache | measured savings on football |
 | Final report and slides | **To rewrite** for football | | after the evaluation results exist |

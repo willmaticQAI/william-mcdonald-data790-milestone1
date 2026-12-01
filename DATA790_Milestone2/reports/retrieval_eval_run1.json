@@ -1,0 +1,622 @@
+{
+  "questions": 73,
+  "modes": [
+    "bm25",
+    "dense",
+    "hybrid"
+  ],
+  "results": {
+    "fixed": {
+      "chunks": 5828,
+      "bm25": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.796,
+          "hit@1": 0.726,
+          "hit@3": 0.863,
+          "hit@5": 0.877
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 0.562,
+            "hit@1": 0.125,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 0.867,
+            "hit@1": 0.8,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.328,
+            "hit@1": 0.25,
+            "hit@3": 0.375,
+            "hit@5": 0.438
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      },
+      "dense": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.678,
+          "hit@1": 0.616,
+          "hit@3": 0.74,
+          "hit@5": 0.74
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 0.562,
+            "hit@1": 0.125,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 0.0,
+            "hit@1": 0.0,
+            "hit@3": 0.0,
+            "hit@5": 0.0
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 0.933,
+            "hit@1": 0.867,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.0,
+            "hit@1": 0.0,
+            "hit@3": 0.0,
+            "hit@5": 0.0
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      },
+      "hybrid": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.715,
+          "hit@1": 0.658,
+          "hit@3": 0.767,
+          "hit@5": 0.781
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 0.562,
+            "hit@1": 0.125,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 0.733,
+            "hit@1": 0.667,
+            "hit@3": 0.667,
+            "hit@5": 1.0
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 0.967,
+            "hit@1": 0.933,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.0,
+            "hit@1": 0.0,
+            "hit@3": 0.0,
+            "hit@5": 0.0
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      }
+    },
+    "record": {
+      "chunks": 5893,
+      "bm25": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.779,
+          "hit@1": 0.671,
+          "hit@3": 0.89,
+          "hit@5": 0.89
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 0.5,
+            "hit@1": 0.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 0.875,
+            "hit@1": 0.75,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 0.967,
+            "hit@1": 0.933,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.365,
+            "hit@1": 0.25,
+            "hit@3": 0.5,
+            "hit@5": 0.5
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      },
+      "dense": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.844,
+          "hit@1": 0.753,
+          "hit@3": 0.945,
+          "hit@5": 0.973
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 0.583,
+            "hit@1": 0.25,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 0.778,
+            "hit@1": 0.667,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 0.956,
+            "hit@1": 0.933,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.58,
+            "hit@1": 0.375,
+            "hit@3": 0.75,
+            "hit@5": 0.875
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      },
+      "hybrid": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.861,
+          "hit@1": 0.795,
+          "hit@3": 0.932,
+          "hit@5": 0.932
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 0.625,
+            "hit@1": 0.25,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.552,
+            "hit@1": 0.438,
+            "hit@3": 0.688,
+            "hit@5": 0.688
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      }
+    },
+    "section": {
+      "chunks": 1337,
+      "bm25": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.852,
+          "hit@1": 0.822,
+          "hit@3": 0.836,
+          "hit@5": 0.945
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 0.967,
+            "hit@1": 0.933,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.356,
+            "hit@1": 0.25,
+            "hit@3": 0.25,
+            "hit@5": 0.75
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      },
+      "dense": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.813,
+          "hit@1": 0.795,
+          "hit@3": 0.836,
+          "hit@5": 0.836
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 0.667,
+            "hit@1": 0.667,
+            "hit@3": 0.667,
+            "hit@5": 0.667
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 0.922,
+            "hit@1": 0.867,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.281,
+            "hit@1": 0.25,
+            "hit@3": 0.312,
+            "hit@5": 0.312
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      },
+      "hybrid": {
+        "overall": {
+          "n": 73,
+          "mrr": 0.884,
+          "hit@1": 0.863,
+          "hit@3": 0.904,
+          "hit@5": 0.904
+        },
+        "by_category": {
+          "box_leader": {
+            "n": 8,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "coaches": {
+            "n": 3,
+            "mrr": 0.833,
+            "hit@1": 0.667,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "game_score": {
+            "n": 12,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_count": {
+            "n": 5,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_hometown": {
+            "n": 10,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "roster_position": {
+            "n": 15,
+            "mrr": 0.967,
+            "hit@1": 0.933,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          },
+          "season_leader": {
+            "n": 16,
+            "mrr": 0.531,
+            "hit@1": 0.5,
+            "hit@3": 0.562,
+            "hit@5": 0.562
+          },
+          "season_record": {
+            "n": 4,
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0
+          }
+        }
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ Access control: public data is open to everyone; two clearly fabricated document
 ## Evidence
 
 - **Tests:** 98 security tests plus API, auth, ingestion, search and evaluation tests run on every push (CI badge: see the Actions tab).
-- **Evaluation:** an 87-question football set (77 answerable, 10 that must be declined) whose answers are computed from the data itself ([`docs/EVALUATION.md`](DATA790_Milestone2/docs/EVALUATION.md)). Keyword-search baseline measured; vector, hybrid and end-to-end results come from the `Evaluation` workflow.
+- **Evaluation:** an 83-question football set (73 answerable, 10 that must be declined) whose answers are computed from the data itself ([`docs/EVALUATION.md`](DATA790_Milestone2/docs/EVALUATION.md)). Measured in the `Evaluation` workflow: end-to-end accuracy 0.940 (hybrid search, section chunks), and a comparison of 3 chunking strategies x keyword / vector / hybrid search.
 - **Security:** red-team and PII-fairness results in `DATA790_Milestone2/reports/`; threat model and OWASP mapping in [`docs/ARCHITECTURE.md`](DATA790_Milestone2/docs/ARCHITECTURE.md).
 - **Responsible AI:** [`MODEL_CARD.md`](MODEL_CARD.md), [`docs/BIAS_AUDIT.md`](DATA790_Milestone2/docs/BIAS_AUDIT.md), [`docs/PRIVACY_REVIEW.md`](DATA790_Milestone2/docs/PRIVACY_REVIEW.md), [`docs/ETHICAL_CHECKLIST.md`](DATA790_Milestone2/docs/ETHICAL_CHECKLIST.md), [`docs/INCIDENT_RESPONSE.md`](DATA790_Milestone2/docs/INCIDENT_RESPONSE.md).
 - **Goals and status:** [`ROADMAP.md`](ROADMAP.md).

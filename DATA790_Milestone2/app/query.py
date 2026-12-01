@@ -20,7 +20,7 @@ _KIND_HINTS = (
     (re.compile(r"\b(roster|position|hometown|jersey|height|weight|high school|how many players)\b|\bfrom where\b"),
      {"roster"}),
     (re.compile(r"\b(final score|score of|record|wins|losses|beat|defeat|result)\b"), {"schedule", "boxscore", "stats"}),
-    (re.compile(r"\b(led|leader|leaders|leading|most)\b"), {"stats", "boxscore"}),
+    (re.compile(r"\b(led|leader|leaders|leading|most)\b"), {"stats"}),
     (re.compile(r"\b(coach|coaches|coordinator)\b"), {"coaches"}),
     (re.compile(r"\bgame against\b|\bbox score\b"), {"boxscore"}),
 )
@@ -32,6 +32,6 @@ def kinds_in(question: str) -> set[str] | None:
     for pattern, hint in _KIND_HINTS:
         if pattern.search(q):
             kinds |= hint
-    if "game against" in q and kinds & {"stats", "boxscore"}:
-        kinds = (kinds - {"stats"}) | {"boxscore"}       # a specific game: the box score, not season tables
+    if re.search(r"\b(against|versus|vs)\b", q) and kinds & {"stats", "boxscore"}:
+        kinds = (kinds - {"stats"}) | {"boxscore"}       # one specific game: the box score, not season tables
     return kinds or None

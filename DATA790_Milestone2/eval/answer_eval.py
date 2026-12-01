@@ -66,9 +66,15 @@ def main() -> None:
     ap.add_argument("--update-baseline", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--configs", default=",".join(CONFIGS))
+    ap.add_argument("--chunk-strategy", default=None, choices=["fixed", "record", "section"])
+    ap.add_argument("--retrieval-mode", default=None, choices=["hybrid", "dense", "bm25"])
     ap.add_argument("--out", default=str(ROOT / "reports" / "answer_eval.json"))
     a = ap.parse_args()
     settings = Settings.from_env()
+    if a.chunk_strategy:
+        settings = replace(settings, chunk_strategy=a.chunk_strategy)
+    if a.retrieval_mode:
+        settings = replace(settings, retrieval_mode=a.retrieval_mode)
     llm = OpenAICompatibleLLM(settings)
     cases = build_cases(ROOT / "data" / "football")
     result = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "questions": len(cases),

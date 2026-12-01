@@ -5,6 +5,19 @@ name: Evaluation
 # artifact. Needs the repository secret UNC_AI_API_KEY; costs a few cents of model calls.
 on:
   workflow_dispatch:
+    inputs:
+      chunk_strategy:
+        description: "Chunking for the answer evaluation (fixed, record, section)"
+        default: "section"
+      retrieval_mode:
+        description: "Search mode for the answer evaluation (hybrid, dense, bm25)"
+        default: "hybrid"
+      configs:
+        description: "Configurations to run (baseline,deployed,self-rag)"
+        default: "baseline,deployed,self-rag"
+      skip_retrieval:
+        description: "Skip the retrieval comparison (true/false)"
+        default: "false"
 
 permissions:
   contents: read
@@ -21,13 +34,14 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -r requirements-app.txt
       - name: Retrieval evaluation
+        if: inputs.skip_retrieval != 'true'
         env:
           UNC_AI_API_KEY: ${{ secrets.UNC_AI_API_KEY }}
         run: python -m eval.retrieval_eval --out reports/retrieval_eval.json
       - name: Answer evaluation
         env:
           UNC_AI_API_KEY: ${{ secrets.UNC_AI_API_KEY }}
-        run: python -m eval.answer_eval --out reports/answer_eval.json
+        run: python -m eval.answer_eval --out reports/answer_eval.json --chunk-strategy "${{ inputs.chunk_strategy }}" --retrieval-mode "${{ inputs.retrieval_mode }}" --configs "${{ inputs.configs }}"
       - uses: actions/upload-artifact@v4
         with:
           name: evaluation-results
