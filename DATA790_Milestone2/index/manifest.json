@@ -1,0 +1,9 @@
+{
+  "strategy": "section",
+  "embed_model": "text-embedding-3-small",
+  "embedder": "OpenAICompatibleLLM",
+  "chunks": 1337,
+  "dims": 1536,
+  "corpus_hash": "a03b9de011",
+  "created_utc": "2026-12-01T19:05:59Z"
+}
