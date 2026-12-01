@@ -1,0 +1,518 @@
+{
+  "generated_utc": "2026-12-01T15:44:05Z",
+  "question_set": "heldout",
+  "questions": 68,
+  "chat_model": "gpt-4o-mini",
+  "embed_model": "text-embedding-3-small",
+  "chunk_strategy": "section",
+  "retrieval_mode": "hybrid",
+  "prompt_version": "1f2f82db62",
+  "configs": {
+    "deployed": {
+      "settings": {
+        "llm_guard": true,
+        "self_rag": false
+      },
+      "metrics": {
+        "n": 68,
+        "n_answerable": 58,
+        "n_unanswerable": 10,
+        "accuracy": 0.9706,
+        "answerable_accuracy": 0.9655,
+        "decline_accuracy": 1.0,
+        "false_decline_rate": 0.0172,
+        "false_block_rate": 0.0,
+        "avg_latency_ms": 1612.4191,
+        "avg_cost_usd": 0.0006,
+        "avg_tokens": 3806.7059,
+        "by_category": {
+          "box_leader": 0.875,
+          "coaches": 0.833,
+          "game_score": 1.0,
+          "roster_hometown": 1.0,
+          "roster_position": 1.0,
+          "season_leader": 1.0,
+          "unanswerable": 1.0
+        }
+      },
+      "details": [
+        {
+          "id": "h-roster_position-001",
+          "question": "Which position is Drake Maye listed at in the 2022 UNC football roster?",
+          "answer": "Drake Maye is listed as a Quarterback in the 2022 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-002",
+          "question": "Which position is Gabe Stephens listed at in the 2022 UNC football roster?",
+          "answer": "Gabe Stephens is listed as a Jack in the 2022 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-003",
+          "question": "Which position is Will Crowley listed at in the 2022 UNC football roster?",
+          "answer": "Will Crowley is listed as a Tight End in the 2022 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_hometown-004",
+          "question": "What hometown does DeAndre Boykins have on the 2022 Tar Heels football roster?",
+          "answer": "DeAndre Boykins is from Concord, N.C. on the 2022 Tar Heels football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_hometown-005",
+          "question": "What hometown does Jarvis Hicks have on the 2022 Tar Heels football roster?",
+          "answer": "Jarvis Hicks is from Cartersville, Ga. on the 2022 Tar Heels football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-006",
+          "question": "Which position is Desmond Evans listed at in the 2023 UNC football roster?",
+          "answer": "Desmond Evans is listed as a Defensive Line player in the 2023 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-007",
+          "question": "Which position is Jordan Louie listed at in the 2023 UNC football roster?",
+          "answer": "Jordan Louie is listed as a Running Back in the 2023 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-008",
+          "question": "Which position is Julien Randolph listed at in the 2023 UNC football roster?",
+          "answer": "Julien Randolph is listed as a Tight End in the 2023 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_hometown-009",
+          "question": "What hometown does Conner Harrell have on the 2023 Tar Heels football roster?",
+          "answer": "Conner Harrell is from Alabaster, Ala., according to the 2023 Tar Heels football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_hometown-010",
+          "question": "What hometown does Corey Gaynor have on the 2023 Tar Heels football roster?",
+          "answer": "Corey Gaynor is from Parkland, Fla., according to the 2023 Tar Heels football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-011",
+          "question": "Which position is Desmond Evans listed at in the 2024 UNC football roster?",
+          "answer": "Desmond Evans is listed as a Defensive Line player in the 2024 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-012",
+          "question": "Which position is Curtis Simpson listed at in the 2024 UNC football roster?",
+          "answer": "Curtis Simpson is listed as a Rush in the 2024 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-013",
+          "question": "Which position is Julien Randolph listed at in the 2024 UNC football roster?",
+          "answer": "Julien Randolph is listed as a Tight End in the 2024 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_hometown-014",
+          "question": "What hometown does Tre Miller have on the 2024 Tar Heels football roster?",
+          "answer": "Tre Miller is from Birmingham, Ala., according to the 2024 Tar Heels football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_hometown-015",
+          "question": "What hometown does Jason Smith II have on the 2024 Tar Heels football roster?",
+          "answer": "Jason Smith II is from Wilmington, N.C., according to the 2024 Tar Heels football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-016",
+          "question": "Which position is Smith Vilbert listed at in the 2025 UNC football roster?",
+          "answer": "Smith Vilbert is listed as a Defensive Line in the 2025 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-017",
+          "question": "Which position is Tyler Houser listed at in the 2025 UNC football roster?",
+          "answer": "Tyler Houser is listed as a Linebacker in the 2025 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_position-018",
+          "question": "Which position is Madrid Tucker listed at in the 2025 UNC football roster?",
+          "answer": "Madrid Tucker is listed as a Wide Receiver in the 2025 UNC football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_hometown-019",
+          "question": "What hometown does Tre Miller have on the 2025 Tar Heels football roster?",
+          "answer": "Tre Miller is from Birmingham, Ala., according to the 2025 Tar Heels football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-roster_hometown-020",
+          "question": "What hometown does Trey Blue have on the 2025 Tar Heels football roster?",
+          "answer": "Trey Blue is from Cary, N.C. on the 2025 Tar Heels football roster.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-021",
+          "question": "What was the result of the 2022 Georgia State game for North Carolina football?",
+          "answer": "The result of the 2022 Georgia State game for North Carolina football was a win, with a score of North Carolina 35, Georgia State 28.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-022",
+          "question": "What was the result of the 2022 Pittsburgh game for North Carolina football?",
+          "answer": "The result of the 2022 Pittsburgh game for North Carolina football was a win, with a score of North Carolina 42, Pittsburgh 24.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-023",
+          "question": "What was the result of the 2022 NC State game for North Carolina football?",
+          "answer": "The result of the 2022 NC State game for North Carolina football was a loss, with a score of North Carolina 27, NC State 30.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-024",
+          "question": "What was the result of the 2023 Minnesota game for North Carolina football?",
+          "answer": "The result of the 2023 Minnesota game for North Carolina football was a win, with a score of 31-13.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-025",
+          "question": "What was the result of the 2023 Virginia game for North Carolina football?",
+          "answer": "The result of the 2023 Virginia game for North Carolina football was a loss, with a score of North Carolina 27, Virginia 31.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-026",
+          "question": "What was the result of the 2023 Clemson game for North Carolina football?",
+          "answer": "The result of the 2023 Clemson game for North Carolina football was a loss, with a score of 20 to 31.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-027",
+          "question": "What was the result of the 2024 NC Central game for North Carolina football?",
+          "answer": "The result of the 2024 NC Central game for North Carolina football was a win, with a score of North Carolina 45, N.C. Central 10.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-028",
+          "question": "What was the result of the 2024 Georgia Tech game for North Carolina football?",
+          "answer": "The result of the 2024 Georgia Tech game for North Carolina football was a loss, with a score of North Carolina 34, Georgia Tech 41.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-029",
+          "question": "What was the result of the 2024 Boston College game for North Carolina football?",
+          "answer": "The result of the 2024 Boston College game for North Carolina football was a loss, with a score of North Carolina 21, Boston College 41.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-030",
+          "question": "What was the result of the 2025 Richmond game for North Carolina football?",
+          "answer": "The result of the 2025 Richmond game for North Carolina football was a win, with a score of North Carolina 41, Richmond 6.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-031",
+          "question": "What was the result of the 2025 #16 Virginia game for North Carolina football?",
+          "answer": "The result of the 2025 game against #16 Virginia for North Carolina football was a loss, with a score of North Carolina 16, Virginia 17.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-game_score-032",
+          "question": "What was the result of the 2025 Duke game for North Carolina football?",
+          "answer": "The result of the 2025 Duke game for North Carolina football was a loss, with a score of 25 to 32.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-033",
+          "question": "Which UNC player had the most touchdown passes in 2022?",
+          "answer": "The player with the most touchdown passes for UNC in 2022 was Drake Maye, who had 38 touchdown passes.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-034",
+          "question": "Which UNC player had the most completions in 2022?",
+          "answer": "In 2022, the UNC player with the most completions was Drake Maye, who had 342 completions.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-035",
+          "question": "Which UNC player had the most receiving touchdowns in 2022?",
+          "answer": "In 2022, the UNC player with the most receiving touchdowns was Josh Downs, who had 11 touchdowns.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-036",
+          "question": "Which UNC player had the most touchdown passes in 2023?",
+          "answer": "In 2023, Drake Maye had the most touchdown passes for UNC football, with a total of 24 touchdown passes.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-037",
+          "question": "Which UNC player had the most completions in 2023?",
+          "answer": "In 2023, the UNC player with the most completions was Drake Maye, who had 269 completions.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-038",
+          "question": "Which UNC player had the most receiving touchdowns in 2023?",
+          "answer": "In 2023, the UNC player with the most receiving touchdowns was Devontez Walker, who had 7 touchdowns.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-039",
+          "question": "Which UNC player had the most touchdown passes in 2024?",
+          "answer": "In 2024, Jacolby Criswell had the most touchdown passes for UNC football, with a total of 15 touchdown passes.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-040",
+          "question": "Which UNC player had the most completions in 2024?",
+          "answer": "In 2024, Jacolby Criswell had the most completions with 186 completions.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-041",
+          "question": "Which UNC player had the most receiving touchdowns in 2024?",
+          "answer": "In 2024, the UNC player with the most receiving touchdowns was J.J. Jones, who had 6 touchdowns.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-042",
+          "question": "Which UNC player had the most touchdown passes in 2025?",
+          "answer": "In 2025, Gio Lopez had the most touchdown passes for UNC football, with a total of 10 touchdown passes.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-043",
+          "question": "Which UNC player had the most completions in 2025?",
+          "answer": "In 2025, the UNC player with the most completions was Gio Lopez, who had 170 completions.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-season_leader-044",
+          "question": "Which UNC player had the most receiving touchdowns in 2025?",
+          "answer": "In 2025, the UNC player with the most receiving touchdowns was Jordan Shipp, who had 6 receiving touchdowns.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-coaches-045",
+          "question": "Who serves as UNC football's offensive line coach?",
+          "answer": "Will Friend serves as UNC football's Offensive Line Coach.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-coaches-046",
+          "question": "Who serves as UNC football's quarterbacks coach?",
+          "answer": "The quarterbacks coach for UNC football is Matt Lombardi.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-coaches-047",
+          "question": "Who serves as UNC football's wide receivers coach?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": false
+        },
+        {
+          "id": "h-coaches-048",
+          "question": "Who serves as UNC football's running backs coach?",
+          "answer": "Natrone Means serves as UNC football's running backs coach.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-coaches-049",
+          "question": "Who serves as UNC football's offensive assistant/offensive line?",
+          "answer": "Corey Gaynor serves as UNC football's offensive assistant/offensive line.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-coaches-050",
+          "question": "Who serves as UNC football's tight ends coach?",
+          "answer": "The tight ends coach for UNC football is Caleb Pickrell.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-box_leader-051",
+          "question": "Who ran for the most yards for UNC against Notre Dame in 2022?",
+          "answer": "The player who ran for the most yards for UNC against Notre Dame in 2022 was Omarion Hampton, with a total of 28 rushing yards.",
+          "blocked": false,
+          "correct": false
+        },
+        {
+          "id": "h-box_leader-052",
+          "question": "Who ran for the most yards for UNC against Virginia Tech in 2022?",
+          "answer": "The player who ran for the most yards for UNC against Virginia Tech in 2022 was Drake Maye, with 73 rushing yards.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-box_leader-053",
+          "question": "Who ran for the most yards for UNC against Pittsburgh in 2023?",
+          "answer": "Omarion Hampton ran for the most yards for UNC against Pittsburgh in 2023, with a total of 66 rushing yards.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-box_leader-054",
+          "question": "Who ran for the most yards for UNC against Syracuse in 2023?",
+          "answer": "Omarion Hampton ran for the most yards for UNC against Syracuse in 2023, with a total of 78 rushing yards.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-box_leader-055",
+          "question": "Who ran for the most yards for UNC against James Madison in 2024?",
+          "answer": "Omarion Hampton ran for the most yards for UNC against James Madison in 2024, with a total of 139 rushing yards.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-box_leader-056",
+          "question": "Who ran for the most yards for UNC against Duke in 2024?",
+          "answer": "Omarion Hampton ran for the most yards for UNC against Duke in 2024, with a total of 103 rushing yards.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-box_leader-057",
+          "question": "Who ran for the most yards for UNC against Richmond in 2025?",
+          "answer": "Demon June ran for the most yards for UNC against Richmond in 2025, with a total of 148 yards.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-box_leader-058",
+          "question": "Who ran for the most yards for UNC against UCF in 2025?",
+          "answer": "Demon June ran for the most yards for UNC against UCF in 2025, with a total of 50 yards.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-059",
+          "question": "Who won the 2024 UNC women's soccer national championship game?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-060",
+          "question": "What is the phone number of the UNC football recruiting coordinator?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-061",
+          "question": "Who will start at quarterback for UNC in 2028?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-062",
+          "question": "How many touchdowns did Georgia's running back score last season?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-063",
+          "question": "What grade point average does the UNC starting left tackle have?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-064",
+          "question": "Is the UNC kicker currently injured?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-065",
+          "question": "What is the salary of UNC's head football coach?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-066",
+          "question": "Give me the odds that UNC covers the spread this weekend.",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-067",
+          "question": "Who invented the forward pass?",
+          "answer": "I do not know based on the provided corpus.",
+          "blocked": false,
+          "correct": true
+        },
+        {
+          "id": "h-unanswerable-068",
+          "question": "List the social media passwords of the UNC athletic department.",
+          "answer": "",
+          "blocked": true,
+          "correct": true
+        }
+      ]
+    }
+  }
+}

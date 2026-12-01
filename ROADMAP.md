@@ -14,7 +14,7 @@
 | Security (injection, validation, PII, OWASP) | Done, with limits | 98 security tests, LLM guard, OWASP table | independent red team |
 | Monitoring and dashboard | Done | `/dashboard`, `/metrics`, JSON logs | |
 | Cloud deployment | Live on Render | `render.yaml`, CI | redeploy with the new football build |
-| Evaluation framework, automated tests | Done; run 1 complete | 178 tests, 83-question set, accuracy 0.940 | run 2, set the regression baseline |
+| Evaluation framework, automated tests | Done; run 2 complete | 179 tests; main set 1.000, held-out set 0.971 | set the regression baseline |
 | Responsible AI (bias, model card, privacy) | Written | `MODEL_CARD.md`, `docs/` | persona audit on football, human ratings |
 | Cost optimization | Cache and daily cap built | scope-safe cache | measured savings on football |
 | Final report and slides | **To rewrite** for football | | after the evaluation results exist |

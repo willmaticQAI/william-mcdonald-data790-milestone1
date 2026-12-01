@@ -62,8 +62,24 @@ There is no single winner. Hybrid search gives the best first result (hit@1, MRR
 - **Splitting camelCase field names into words** ("totalTackles" to "total Tackles") was tried to help keyword search and made it worse (section hit@5 0.945 to 0.918, fixed 0.904 to 0.795), so it was reverted.
 - **Question set fix:** the ambiguous Clemson question was replaced with one about a team UNC never played.
 
+### Run 2 (after the routing change and question-set fix, 2026-12-01)
+Raw output: `reports/answer_eval_run2_heldout_*.json` (held-out) and the workflow artifacts for the main set.
+
+| Question set | Chunking + search | Accuracy | Cost per query | Tokens |
+|---|---|---|---|---|
+| Main (83) | section + hybrid | **1.000** | $0.00060 | 3,797 |
+| Main (83) | record + hybrid | 0.976 | $0.00020 | 1,294 |
+| Held-out (68) | section + hybrid | **0.971** | $0.00060 | 3,807 |
+| Held-out (68) | record + hybrid | 0.956 | $0.00020 | 1,342 |
+
+- The routing fix works: the main set rose from 0.940 to 1.000 (section) and the season-leader misses are gone.
+- **The held-out set is the honest number.** It has 68 new questions (58 answerable, 10 not) with different wording, players, games and seasons, written after run 1. Section + hybrid scored 0.971 on it, so the main-set 1.000 was partly tuned to its own questions. All 10 unanswerable questions were declined in both configurations and nothing was wrongly blocked.
+- **Held-out misses (section):** (1) "Who serves as UNC football's wide receivers coach?" was declined although the right passage (Garrick McGee) is the top keyword hit when searched offline, so this is a generation-side false decline, not retrieval; it recurs in the record configuration. (2) "Who ran for the most yards against Notre Dame in 2022?" was answered "Omarion Hampton, 28 yards"; the box-score game leader is Drake Maye with 36, so this is a wrong answer.
+- **Held-out misses (record only):** two "most touchdown passes" questions (2024 answered with the wrong statistic, 2025 declined).
+- **Decision:** the deployed default stays section + hybrid. It is 1.5 to 2.5 points more accurate than record + hybrid on both sets for three times the cost per query ($0.0006 is still under a tenth of a cent).
+
 ### Pending
-Run 2 (after the routing change and the question-set fix) to confirm the effect, comparing `record` with vector and hybrid search for the default; then set `eval/baseline.json` for the regression gate.
+Set `eval/baseline.json` for the regression gate; investigate the false decline on the coaches question; human ratings.
 
 ## Limits
 - Questions are templated from the data, so they are cleaner than real user questions.
