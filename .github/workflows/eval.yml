@@ -15,6 +15,9 @@ on:
       configs:
         description: "Configurations to run (baseline,deployed,self-rag)"
         default: "baseline,deployed,self-rag"
+      question_set:
+        description: "Question set (main, heldout)"
+        default: "main"
       skip_retrieval:
         description: "Skip the retrieval comparison (true/false)"
         default: "false"
@@ -41,7 +44,7 @@ jobs:
       - name: Answer evaluation
         env:
           UNC_AI_API_KEY: ${{ secrets.UNC_AI_API_KEY }}
-        run: python -m eval.answer_eval --out reports/answer_eval.json --chunk-strategy "${{ inputs.chunk_strategy }}" --retrieval-mode "${{ inputs.retrieval_mode }}" --configs "${{ inputs.configs }}"
+        run: python -m eval.answer_eval --out reports/answer_eval.json --chunk-strategy "${{ inputs.chunk_strategy }}" --retrieval-mode "${{ inputs.retrieval_mode }}" --configs "${{ inputs.configs }}" --question-set "${{ inputs.question_set }}"
       - uses: actions/upload-artifact@v4
         with:
           name: evaluation-results

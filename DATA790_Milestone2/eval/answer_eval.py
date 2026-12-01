@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from app.config import Settings  # noqa: E402
 from app.llm import OpenAICompatibleLLM, UpstreamError  # noqa: E402
 from app.rag import PROMPT_VERSION, BlockedInput, RAGService  # noqa: E402
-from eval.football_dataset import build_cases  # noqa: E402
+from eval.football_dataset import build_cases, build_heldout_cases  # noqa: E402
 from eval.scoring import compare_to_baseline, score_row, summarize  # noqa: E402
 from milestone2_security import AuthContext  # noqa: E402
 
@@ -66,6 +66,7 @@ def main() -> None:
     ap.add_argument("--update-baseline", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--configs", default=",".join(CONFIGS))
+    ap.add_argument("--question-set", default="main", choices=["main", "heldout"])
     ap.add_argument("--chunk-strategy", default=None, choices=["fixed", "record", "section"])
     ap.add_argument("--retrieval-mode", default=None, choices=["hybrid", "dense", "bm25"])
     ap.add_argument("--out", default=str(ROOT / "reports" / "answer_eval.json"))
@@ -76,8 +77,9 @@ def main() -> None:
     if a.retrieval_mode:
         settings = replace(settings, retrieval_mode=a.retrieval_mode)
     llm = OpenAICompatibleLLM(settings)
-    cases = build_cases(ROOT / "data" / "football")
-    result = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "questions": len(cases),
+    data = ROOT / "data" / "football"
+    cases = build_heldout_cases(data) if a.question_set == "heldout" else build_cases(data)
+    result = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "question_set": a.question_set, "questions": len(cases),
               "chat_model": settings.chat_model, "embed_model": settings.embed_model,
               "chunk_strategy": settings.chunk_strategy, "retrieval_mode": settings.retrieval_mode,
               "prompt_version": PROMPT_VERSION, "configs": {}}

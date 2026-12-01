@@ -165,3 +165,18 @@ def test_synthetic_internal_note_reaches_staff_but_never_the_public():
         assert "SYNTHETIC internal coaching note" in llm.chat_calls[-1][1]
         c.post("/query", json={"question": "synthetic restricted injury report placeholder", "top_k": 8}, headers=staff)
         assert "restricted record placeholder" not in llm.chat_calls[-1][1]   # staff are not trainers with a grant
+
+
+def test_heldout_set_is_deterministic_grounded_and_disjoint_from_the_main_set(docs):
+    from eval.football_dataset import build_heldout_cases
+    held = build_heldout_cases(DATA)
+    assert held == build_heldout_cases(DATA)
+    answerable = [c for c in held if c["answerable"]]
+    assert len(answerable) >= 40 and sum(not c["answerable"] for c in held) == 10
+    main_q = {c["question"] for c in build_cases(DATA)}
+    assert not main_q & {c["question"] for c in held}                      # different wording and entities
+    chunks = chunk_documents(docs, "section")
+    for c in answerable:
+        assert any((c["season"] is None or ch.metadata["season"] == c["season"])
+                   and any(all(s.lower() in ch.text.lower() for s in alt) for alt in c["gold"])
+                   for ch in chunks), c["id"]
