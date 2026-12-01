@@ -15,7 +15,7 @@
 | Monitoring and dashboard | Done | `/dashboard`, `/metrics`, JSON logs | |
 | Cloud deployment | Live on Render | `render.yaml`, CI | redeploy with the new football build |
 | Evaluation framework, automated tests | Done; run 2 complete | 184 tests; main set 1.000, held-out set 0.971 | baseline set (`eval/baseline.json`); gate tested pass and fail |
-| Responsible AI (bias, model card, privacy) | Written | `MODEL_CARD.md`, `docs/` | persona audit on football, human ratings |
+| Responsible AI (bias, model card, privacy) | Written | `MODEL_CARD.md`, `docs/` | football roster parity measured (all groups 100%); persona audit and human ratings open |
 | Cost optimization | Cache and daily cap built | scope-safe cache | measured savings on football |
 | Final report and slides | **To rewrite** for football | | after the evaluation results exist |
 
@@ -26,4 +26,4 @@
 3. **Run `Evaluation`**; read the results; choose the default chunking and retrieval mode; baseline set (`eval/baseline.json`).
 4. **Improve what the evaluation shows** (likely season-leader and aggregation questions).
 5. **Rewrite the report and slides** around the football system and its measured results.
-6. **Human ratings** of a sample of answers, and the persona bias audit on football.
+6. **Human ratings** of a sample of answers, and the persona bias audit on football (roster-lookup parity is done).

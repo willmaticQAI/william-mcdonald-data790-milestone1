@@ -93,12 +93,12 @@ bullets(s, ["Prometheus metrics, JSON logs without user text, live /dashboard, v
 s = slide("Responsible AI");
 bullets(s, ["Model card: intended use, evaluation, limitations, bias findings",
   "Public student-athlete and coach data only; no inference about individuals; betting and private questions declined",
-  "Bias: redactor missed accented, apostrophe and non-Latin names until fixed; football per-name audit not yet run",
+  "Bias: redactor missed accented, apostrophe and non-Latin names until fixed; football roster-lookup audit: all groups 100% (212 questions; easy questions, small groups)",
   "Source bias: the data are what goheels.com chooses to publish"]);
 
 s = slide("Takeaways and next steps");
 bullets(s, ["A cloud-hosted, secured, evaluated football RAG assistant, with honest numbers: 97.1% on held-out questions",
   "Hybrid search plus pre-ranking access control and query routing did the heavy lifting",
-  "Next: human ratings, a messier question set, football bias audit, shared state before any scale-out"]);
+  "Next: human ratings, a messier question set, persona and harder-question bias tests, shared state before any scale-out"]);
 
 pptx.writeFile({ fileName: path.join(__dirname, "..", "docs", "Final_Presentation.pptx") }).then((f) => console.log("wrote", f));
