@@ -1,13 +1,8 @@
-# Render Blueprint: live deployment of the secure RAG service (free plan, one instance).
+# Render Blueprint: the live UNC Football Assistant (free plan, one instance, Docker).
 # Must sit at the ROOT of the GitHub repo Render deploys from.
 #
-# Live-model configuration. The API key is a SECRET: it is declared below with `sync: false`
-# and must be entered by the owner in the Render dashboard (Environment tab). It never goes
-# in git. See DATA790_Milestone2/docs/LIVE_DEPLOYMENT.md.
-#
-# DEMO_FALLBACK=true keeps the public site useful if the key or the model gateway fails: it
-# then serves the clearly labeled offline demo (the banner says why) instead of a 503. To force
-# the keyless demo on purpose, set DEMO_MODE=true.
+# The model key is a SECRET: declared with `sync: false`, entered by the owner in the Render dashboard
+# (Environment tab), never in git. See DATA790_Milestone2/docs/CLOUD.md.
 services:
   - type: web
     name: secure-rag-demo
@@ -20,21 +15,21 @@ services:
     envVars:
       - key: PORT                 # the Dockerfile CMD listens on 8000
         value: "8000"
-      - key: DEMO_MODE
-        value: "false"
       - key: UNC_AI_API_KEY
         sync: false               # secret: set in the Render dashboard
       - key: LLM_GUARD
-        value: "true"             # the configuration evaluated in the report
-      - key: DEMO_FALLBACK
         value: "true"
-      - key: DAILY_QUERY_CAP      # global real-model queries per UTC day (in memory; resets on restart)
+      - key: CHUNK_STRATEGY       # fixed | record | section (see docs/EVALUATION.md)
+        value: "section"
+      - key: RETRIEVAL_MODE       # hybrid | dense | bm25
+        value: "hybrid"
+      - key: DAILY_QUERY_CAP      # global model queries per UTC day (in memory; resets on restart)
         value: "100"
       - key: RATE_LIMIT_PER_MIN   # per client
         value: "10"
       - key: REQUIRE_AUTH         # public site: anonymous callers get the public role
         value: "false"
-      - key: OPS_REQUIRE_AUTH     # false so the dashboard is viewable; set true (and JWT_SECRET) to lock it
+      - key: OPS_REQUIRE_AUTH     # false so the dashboard is viewable; true (plus JWT_SECRET) locks it
         value: "false"
       - key: ANONYMIZED_TELEMETRY
         value: "False"

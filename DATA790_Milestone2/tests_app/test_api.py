@@ -99,31 +99,3 @@ def test_security_headers_and_ui(client):
     assert r.headers["x-content-type-options"] == "nosniff"
     assert "default-src 'self'" in r.headers["content-security-policy"]
 
-
-def test_instance_header_identifies_replica(client):
-    assert client.get("/health").headers["x-instance"]
-
-
-
-def test_fallback_to_labeled_demo_when_real_model_cannot_start():
-    """DEMO_FALLBACK keeps a public site useful when the gateway/key fails, and says so."""
-    from app.llm import UpstreamError
-
-    class BadLLM:
-        def embed(self, texts):
-            raise UpstreamError("AuthenticationError")
-
-        def chat(self, system, user, model=None):
-            raise AssertionError("not reached")
-
-    settings = Settings(api_key="k", demo_fallback=True, daily_query_cap=5, rate_limit_per_min=0)
-    with TestClient(create_app(settings, BadLLM())) as c:
-        d = c.get("/ready").json()
-        assert d["status"] == "ready" and d["demo_mode"] is True and d["fallback"] is True
-        assert d["fallback_reason"] == "UpstreamError: AuthenticationError"
-        assert d["daily_usage"]["enabled"] is False          # offline answers do not use the cap
-        r = c.post("/query", json={"question": "Why use overlap when chunking?"}).json()
-        assert r["answer"].startswith("(offline demo, extractive)") and r["model"] == "offline-demo"
-    # without the flag the same failure stays a clear 503 (production must not silently degrade)
-    with TestClient(create_app(Settings(api_key="k"), BadLLM())) as c:
-        assert c.get("/ready").status_code == 503

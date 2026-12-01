@@ -1,6 +1,6 @@
-# Runtime dependencies for the containerized service (no notebook tooling).
+# Runtime dependencies for the deployed service.
 openai>=1.30,<3
-chromadb>=1.0,<3
+numpy>=1.26,<3
 fastapi>=0.110,<1
 uvicorn[standard]>=0.29,<1
 pydantic>=2,<3

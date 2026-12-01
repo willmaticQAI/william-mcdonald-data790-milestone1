@@ -1,0 +1,37 @@
+name: Build index
+
+# Chunks the football data, embeds it with the model gateway and commits the search index
+# (DATA790_Milestone2/index) so the live service starts fast. Run it from the Actions tab after the
+# data or chunking changes. Needs the repository secret UNC_AI_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      strategy:
+        description: "Chunking strategy (fixed, record, section)"
+        default: "section"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DATA790_Milestone2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-app.txt
+      - name: Build index
+        env:
+          UNC_AI_API_KEY: ${{ secrets.UNC_AI_API_KEY }}
+        run: python -m app.ingest build --strategy "${{ inputs.strategy }}"
+      - name: Commit index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index
+          git diff --cached --quiet || git commit -m "Rebuild search index (${{ inputs.strategy }})"
+          git push

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SecureRAG · William McDonald · DATA 790</title>
-  <meta name="description" content="A secure, observable, cost-aware RAG system by William McDonald (DATA 790). Ask a question or try one of the examples.">
+  <title>UNC Football Assistant · William McDonald · DATA 790</title>
+  <meta name="description" content="A secure question-answering assistant for UNC football (rosters, schedules, scores, stats, coaches). William McDonald, DATA 790. Ask a question or try an example.">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="home">
@@ -12,7 +12,7 @@
   <div class="glow glow-b" aria-hidden="true"></div>
 
   <nav class="nav">
-    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>SecureRAG</a>
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>UNC Football Assistant</a>
     <div class="nav-links">
       <a href="#how">How it works</a>
       <a href="/dashboard">Dashboard</a>
@@ -24,8 +24,8 @@
   <main class="wrap">
     <section class="hero">
       <span id="badge" class="badge" hidden></span>
-      <h1>Ask the course. <span class="grad">Safely.</span></h1>
-      <p class="lead">Ask anything about retrieval-augmented generation. Every question is screened for attacks and personal data, and every answer shows the passages it came from.</p>
+      <h1>Ask about UNC football. <span class="grad">Safely.</span></h1>
+      <p class="lead">Ask about UNC football rosters, schedules and scores, season and game stats, play-by-play and coaches (2022 to 2026). Every question is screened for attacks and personal data, and every answer shows the passages it came from.</p>
     </section>
 
     <p id="notice" class="notice" role="status" hidden></p>
@@ -33,7 +33,7 @@
     <section class="card ask" aria-labelledby="ask-title">
       <form id="form">
         <label for="question" id="ask-title" class="label">Type your own question, or pick an example below</label>
-        <textarea id="question" maxlength="2000" rows="3" placeholder="For example: Why use overlap when chunking?" required></textarea>
+        <textarea id="question" maxlength="2000" rows="3" placeholder="For example: Who led UNC football in rushing yards in 2025?" required></textarea>
         <div class="row between">
           <span class="hint keys">Press <kbd>Enter</kbd> to ask · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line</span>
           <span class="hint" id="count">0 / 2000</span>
@@ -70,12 +70,12 @@
       <p id="status-line" class="meta center"></p>
     </section>
 
-    <p class="meta privacy" id="privacy">Privacy notice: in live-model mode your question is sent to a language-model provider (UNC AI Gateway / Azure OpenAI). Please do not enter personal, student, health or other sensitive information. Obvious personal data is redacted automatically, but redaction is not guaranteed. Security events are logged without your text.</p>
+    <p class="meta privacy" id="privacy">Privacy notice: your question is sent to a language-model provider (UNC AI Gateway / Azure OpenAI). Please do not enter personal, student, health or other sensitive information. Obvious personal data is redacted automatically, but redaction is not guaranteed. Security events are logged without your text.</p>
   </main>
 
   <footer class="footer">
     <div>Built by <strong>William McDonald</strong> · DATA 790 Advanced AI Frameworks in Production · Fall 2026</div>
-    <div class="meta">Educational proof of concept, not certified for production use. Source on <a href="https://github.com/willmaticQAI/william-mcdonald-data790-milestone1" target="_blank" rel="noopener">GitHub</a>.</div>
+    <div class="meta">Educational project using public goheels.com data; unofficial and not affiliated with UNC Athletics. Source on <a href="https://github.com/willmaticQAI/william-mcdonald-data790-milestone1" target="_blank" rel="noopener">GitHub</a>.</div>
   </footer>
   <noscript><p class="notice">This page needs JavaScript to send questions. The API is documented at <a href="/docs">/docs</a>.</p></noscript>
   <script src="/static/app.js"></script>

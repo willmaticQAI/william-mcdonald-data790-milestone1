@@ -1,3 +1,0 @@
-FROM nginx:1.27-alpine
-# Config is baked in (no bind mount) so it works on any host filesystem.
-COPY nginx.conf /etc/nginx/conf.d/default.conf

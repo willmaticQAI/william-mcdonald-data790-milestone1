@@ -11,3 +11,8 @@ reports
 *.pdf
 generate_audit_pdf.py
 run_security_eval.py
+archive
+docs
+eval
+redteam
+scripts

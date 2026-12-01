@@ -1,0 +1,34 @@
+name: Evaluation
+
+# Retrieval comparison (3 chunking strategies x keyword / vector / hybrid search) and end-to-end answer
+# quality (baseline, deployed, Self-RAG) on the football question set. Results are uploaded as an
+# artifact. Needs the repository secret UNC_AI_API_KEY; costs a few cents of model calls.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DATA790_Milestone2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-app.txt
+      - name: Retrieval evaluation
+        env:
+          UNC_AI_API_KEY: ${{ secrets.UNC_AI_API_KEY }}
+        run: python -m eval.retrieval_eval --out reports/retrieval_eval.json
+      - name: Answer evaluation
+        env:
+          UNC_AI_API_KEY: ${{ secrets.UNC_AI_API_KEY }}
+        run: python -m eval.answer_eval --out reports/answer_eval.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-results
+          path: DATA790_Milestone2/reports/*.json

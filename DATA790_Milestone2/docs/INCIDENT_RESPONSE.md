@@ -9,4 +9,4 @@
 
 Severity: S1 confirmed leak of restricted content; S2 sustained abuse or outage; S3 isolated block/false-positive complaints. Roll back by redeploying a previous commit SHA. After resolution write a blameless postmortem: timeline, root cause, detection gap, new regression test (add the attack to `redteam/cases.py`). Owner: William McDonald (sole maintainer).
 
-**Render (live demo).** To stop spend or abuse immediately, set `DEMO_MODE=true` in the service's Environment tab (the real model stops being called) or suspend the service. Rotate the gateway key if it may have leaked. A global daily cap (`DAILY_QUERY_CAP`) limits real-model queries per UTC day but resets on restart.
+**Render (live service).** To stop spend or abuse immediately, remove the `UNC_AI_API_KEY` value or suspend the service in the Render dashboard (the service then reports not ready). Rotate the gateway key if it may have leaked, and update both the Render and GitHub secrets. The daily cap (`DAILY_QUERY_CAP`) limits model queries per UTC day but resets on restart.

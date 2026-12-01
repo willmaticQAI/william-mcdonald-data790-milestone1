@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-import socket
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -17,9 +16,7 @@ from .auth import Principal, resolve_principal
 from .ratelimit import SlidingWindowLimiter
 from .usage import DailyCap
 from .config import Settings
-from dataclasses import replace
-
-from .demo_llm import OfflineDemoLLM
+from .ingest import Document
 from .llm import LLMClient, OpenAICompatibleLLM, UpstreamError
 from .logging_config import configure_logging
 from .metrics import Metrics
@@ -29,7 +26,6 @@ from .version import APP_VERSION
 log = logging.getLogger("app")
 STATIC_DIR = Path(__file__).parent / "static"
 MAX_BODY_BYTES = 16_384
-INSTANCE = socket.gethostname()
 
 
 class QueryRequest(BaseModel):
@@ -63,26 +59,27 @@ class QueryResponse(BaseModel):
     total_tokens: int
 
 
+def _sections_to_documents(sections: list[dict]) -> list[Document]:
+    """Test/embedding hook: a list of {section, title, classification, text} dicts."""
+    return [Document(doc_id=str(i), doc_type="json", kind=s["section"], heading=s.get("title", s["section"]),
+                     source="inline", records=[s["text"]], classification=s.get("classification", "public"))
+            for i, s in enumerate(sections)]
+
+
 def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
                sections: list[dict] | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
-    if settings.demo_mode:  # keyless offline demo: no guard call, no real model names
-        settings = replace(settings, llm_guard=False, chat_model="offline-demo",
-                           embed_model="offline-hash", chat_model_large="", router_enabled=False)
     limiter = SlidingWindowLimiter(settings.rate_limit_per_min)
-    daily = DailyCap(0 if settings.demo_mode else settings.daily_query_cap)
+    daily = DailyCap(settings.daily_query_cap)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         configure_logging()
         app.state.init_error = None
-        app.state.fallback_reason = None
-        app.state.live_settings = settings   # settings actually in effect (differs after a fallback)
         corpus_version = "none"
         try:
-            app.state.rag = RAGService(settings, llm or (OfflineDemoLLM() if settings.demo_mode
-                                                      else OpenAICompatibleLLM(settings)))
-            n = app.state.rag.build_index(sections)
+            app.state.rag = RAGService(settings, llm or OpenAICompatibleLLM(settings))
+            n = app.state.rag.build_index(_sections_to_documents(sections) if sections else None)
             corpus_version = app.state.rag.corpus_version
             log.info("index ready", extra={"fields": {"chunks": n, "corpus_version": corpus_version}})
         except Exception as exc:  # noqa: BLE001 - stay up so /health works; /ready reports
@@ -94,25 +91,10 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
                 detail += f": {exc}"
             app.state.init_error = detail
             log.error("startup failed", extra={"fields": {"error": detail}})
-            if settings.demo_fallback and not settings.demo_mode:
-                # Keep the public site useful: serve the labeled offline demo instead of 503.
-                # Recovery needs a restart/redeploy once the real model works again.
-                try:
-                    fb = replace(settings, demo_mode=True, llm_guard=False, chat_model="offline-demo",
-                                 embed_model="offline-hash", chat_model_large="", router_enabled=False)
-                    fb_rag = RAGService(fb, OfflineDemoLLM())
-                    fb_rag.build_index(sections)
-                    app.state.rag, app.state.live_settings = fb_rag, fb
-                    app.state.fallback_reason = detail
-                    corpus_version = fb_rag.corpus_version
-                    log.error("falling back to offline demo", extra={"fields": {"reason": detail}})
-                except Exception as fb_exc:  # noqa: BLE001
-                    log.error("fallback failed", extra={"fields": {"error": type(fb_exc).__name__}})
-        eff = app.state.live_settings
         app.state.metrics = Metrics({
-            "app_version": APP_VERSION, "git_sha": eff.git_sha,
+            "app_version": APP_VERSION, "git_sha": settings.git_sha,
             "prompt_version": PROMPT_VERSION, "corpus_version": corpus_version,
-            "chat_model": eff.chat_model, "embed_model": eff.embed_model})
+            "chat_model": settings.chat_model, "embed_model": settings.embed_model})
         yield
 
     app = FastAPI(title="DATA 790 Secure RAG", version=APP_VERSION, lifespan=lifespan)
@@ -124,7 +106,6 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
         if declared and declared.isdigit() and int(declared) > MAX_BODY_BYTES:
             return JSONResponse({"detail": "payload_too_large"}, status_code=413)
         response = await call_next(request)
-        response.headers["X-Instance"] = INSTANCE  # which replica answered (scale-out demo)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -165,16 +146,13 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
             return JSONResponse({"status": "not_ready",
                                  "reason": request.app.state.init_error or "starting"},
                                 status_code=503)
-        eff = request.app.state.live_settings
         return {"status": "ready", "chunks": rag.chunk_count,
-                "chat_model": eff.chat_model, "embed_model": eff.embed_model,
-                "chunk_strategy": eff.chunk_strategy,
+                "chat_model": settings.chat_model, "embed_model": settings.embed_model,
+                "chunk_strategy": settings.chunk_strategy,
                 "versions": request.app.state.metrics.build_info,
-                "router_enabled": eff.router_enabled and bool(eff.chat_model_large),
-                "cache_enabled": eff.cache_enabled, "llm_guard": eff.llm_guard, "demo_mode": eff.demo_mode,
-                "fallback": request.app.state.fallback_reason is not None,
-                "fallback_reason": request.app.state.fallback_reason,
-                "daily_usage": (DailyCap(0).snapshot() if eff.demo_mode else daily.snapshot()),
+                "router_enabled": settings.router_enabled and bool(settings.chat_model_large),
+                "cache_enabled": settings.cache_enabled, "llm_guard": settings.llm_guard,
+                "daily_usage": daily.snapshot(),
                 "security_events": rag.security_counters()}
 
     @app.post("/query", response_model=QueryResponse)
@@ -184,8 +162,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
         if rag is None or not rag.ready:
             raise HTTPException(503, "service_not_ready")
         metrics: Metrics = request.app.state.metrics
-        counts_toward_cap = not request.app.state.live_settings.demo_mode  # demo answers cost nothing
-        if counts_toward_cap and not daily.available():
+        if not daily.available():
             metrics.record("rate_limited", 0.0)
             raise HTTPException(429, {"error": "daily_limit_reached"},
                                 headers={"Retry-After": "3600"})
@@ -218,7 +195,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
         ct = sum(u["completion_tokens"] for u in usage)
         cost = sum(u["cost_usd"] for u in usage)
         metrics.record("ok", total_s, usage=usage, cache_hit=result["cache_hit"], cost_usd=cost)
-        if counts_toward_cap and not result["cache_hit"]:
+        if not result["cache_hit"]:
             daily.record()
         emit("ok", support=result["support"], cache_hit=result["cache_hit"], model=result["model"],
              prompt_tokens=pt, completion_tokens=ct, cost_usd=round(cost, 8),

@@ -5,11 +5,6 @@ import os
 from pathlib import Path
 from dataclasses import dataclass, field
 
-CHUNK_CONFIGS = {
-    "small": {"chunk_size": 180, "overlap": 30},
-    "medium": {"chunk_size": 320, "overlap": 60},
-    "large": {"chunk_size": 600, "overlap": 100},
-}
 
 
 def _parse_api_keys(raw: str) -> dict[str, str]:
@@ -55,12 +50,14 @@ class Settings:
     base_url: str = "https://azureaiapi.cloud.unc.edu/openai/v1"
     embed_model: str = "text-embedding-3-small"
     chat_model: str = "gpt-4o-mini"
-    chunk_strategy: str = "medium"
-    chroma_path: str = ""          # "" -> in-memory index rebuilt at startup
+    chunk_strategy: str = "section"  # fixed | record | section (see app/ingest/chunking.py)
+    retrieval_mode: str = "hybrid"   # hybrid | dense | bm25
+    data_dir: str = str(Path(__file__).resolve().parent.parent / "data" / "football")
+    index_dir: str = str(Path(__file__).resolve().parent.parent / "index")
     audit_log_path: str = ""       # "" -> bounded in-memory audit events only
     api_keys: dict[str, str] = field(default_factory=dict, repr=False)  # key -> role
     self_rag: bool = False         # extra LLM support-judge call (adds cost/latency)
-    default_top_k: int = 3
+    default_top_k: int = 5
     max_top_k: int = 8
     max_audit_events: int = 1000
     jwt_secret: str = field(default="", repr=False)   # HS256 key; >= 32 chars
@@ -68,7 +65,7 @@ class Settings:
     jwt_audience: str = "data790-secure-rag-api"
     require_auth: bool = False     # True -> anonymous callers get 401 (production)
     rate_limit_per_min: int = 30   # per identity; 0 disables
-    daily_query_cap: int = 0       # global real-model queries per UTC day; 0 disables (ignored in demo mode)
+    daily_query_cap: int = 0       # global real-model queries per UTC day; 0 disables
     ops_require_auth: bool | None = None  # /metrics + /metrics/summary need `staff`; None -> follow require_auth
     chat_model_large: str = ""    # used by the router for complex queries (empty = router off)
     router_enabled: bool = False
@@ -76,8 +73,6 @@ class Settings:
     cache_ttl_s: int = 3600
     cache_max_entries: int = 512
     git_sha: str = "unknown"
-    demo_mode: bool = False        # offline, key-free demo model (NOT the real LLM)
-    demo_fallback: bool = False    # if the real model cannot start, serve the offline demo (clearly labeled) instead of 503
     llm_guard: bool = False        # extra LLM injection classifier (semantic; +1 call/query)
 
     @property
@@ -90,16 +85,20 @@ class Settings:
         secret = _secret("JWT_SECRET")
         if secret and len(secret) < 32:
             raise ValueError("JWT_SECRET must be at least 32 characters")
-        strategy = env("CHUNK_STRATEGY", "medium")
-        if strategy not in CHUNK_CONFIGS:
-            raise ValueError(f"CHUNK_STRATEGY must be one of {sorted(CHUNK_CONFIGS)}")
+        from .ingest import STRATEGIES
+        strategy = env("CHUNK_STRATEGY", "section")
+        if strategy not in STRATEGIES:
+            raise ValueError(f"CHUNK_STRATEGY must be one of {sorted(STRATEGIES)}")
+        mode = env("RETRIEVAL_MODE", "hybrid")
+        if mode not in ("hybrid", "dense", "bm25"):
+            raise ValueError("RETRIEVAL_MODE must be hybrid, dense or bm25")
         return cls(
             api_key=_secret("UNC_AI_API_KEY"),
             base_url=env("UNC_AI_BASE_URL", cls.base_url),
             embed_model=env("EMBED_MODEL", cls.embed_model),
             chat_model=env("UNC_CHAT_MODEL", cls.chat_model),
             chunk_strategy=strategy,
-            chroma_path=env("CHROMA_PATH", ""),
+            retrieval_mode=mode,
             audit_log_path=env("AUDIT_LOG_PATH", ""),
             api_keys=_parse_api_keys(_secret("APP_API_KEYS")),
             jwt_secret=_secret("JWT_SECRET"),
@@ -116,8 +115,6 @@ class Settings:
             cache_ttl_s=int(env("CACHE_TTL_S", "3600")),
             cache_max_entries=int(env("CACHE_MAX_ENTRIES", "512")),
             git_sha=env("GIT_SHA", "unknown"),
-            demo_mode=env("DEMO_MODE", "false").lower() in {"1", "true", "yes"},
-            demo_fallback=env("DEMO_FALLBACK", "false").lower() in {"1", "true", "yes"},
             llm_guard=env("LLM_GUARD", "false").lower() in {"1", "true", "yes"},
             self_rag=env("SELF_RAG", "false").lower() in {"1", "true", "yes"},
         )

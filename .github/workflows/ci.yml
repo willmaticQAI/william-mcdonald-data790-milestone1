@@ -21,13 +21,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: DATA790_Milestone2/requirements-app.txt
-      - name: Install
-        run: pip install -r requirements-app.txt pytest httpx
-      - name: Offline tests (security gateway, API, auth, cache, metrics)
+          cache-dependency-path: DATA790_Milestone2/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Tests (security gateway, API, auth, ingestion, search, evaluation code)
         run: python -m pytest -q tests tests_app
-      - name: Red-team regression (offline gateway)
-        run: python redteam/run_redteam.py
+      - name: Keyword-search baseline on the football question set (no model calls)
+        run: python -m eval.retrieval_eval --offline --out /tmp/retrieval_offline.json
 
   dependency-audit:
     runs-on: ubuntu-latest
@@ -36,30 +35,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: pip-audit (known vulnerabilities in runtime dependencies)
-        run: pip install pip-audit && pip-audit -r requirements-app.txt
+      - run: pip install pip-audit && pip-audit -r requirements-app.txt
 
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build image
-        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t secure-rag:ci .
-      - name: Container starts, is non-root, and answers /health
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t football-assistant:ci .
+      - name: Container starts, runs as non-root, answers /health
         run: |
-          docker run -d --name rag -p 8000:8000 secure-rag:ci
-          timeout 60 sh -c 'until curl -fs http://127.0.0.1:8000/health; do sleep 2; done'
+          docker run -d --name app -p 8000:8000 football-assistant:ci
+          timeout 90 sh -c 'until curl -fs http://127.0.0.1:8000/health; do sleep 2; done'
           echo
-          test "$(docker exec rag id -u)" != "0"
-          # no API key in CI: the service must stay up and report not-ready (503), not crash
+          test "$(docker exec app id -u)" != "0"
+          # no model key in CI: the service must stay up and report not-ready (503), not crash
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/ready)" = "503"
       - name: Show logs on failure
         if: failure()
-        run: docker logs rag
-
-  bicep:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Lint and compile infrastructure
-        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+        run: docker logs app

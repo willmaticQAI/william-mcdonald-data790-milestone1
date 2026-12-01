@@ -5,13 +5,11 @@ claim; live adversarial LLM tests require UNC AI Gateway credentials.
 """
 import base64
 import json
-from pathlib import Path
 
 import pytest
 
 from milestone2_security import (
-    AuthContext, SecurityGateway, SecurityAuditLogger, detect_injection,
-    detect_pii_types, is_authorized, redact_pii,
+    AuthContext, SecurityGateway, SecurityAuditLogger, detect_pii_types, is_authorized, redact_pii,
 )
 
 
