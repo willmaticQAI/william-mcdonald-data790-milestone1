@@ -29,6 +29,7 @@ Save; Render redeploys. **Verify:** open `/ready` and expect `"demo_mode": false
 ## Caveats to know before enabling it
 - **A public URL spends your quota.** Anyone who finds it can use your key up to the caps.
 - **The daily cap is in memory.** It resets whenever the instance restarts (a redeploy, or waking from idle on the free tier), so the true daily maximum can exceed the setting.
+- **If `/ready` shows `not_ready`, its `reason` names the cause:** `UpstreamError: UNC_AI_API_KEY is not configured` (variable missing or misspelled), `UpstreamError: AuthenticationError` (key rejected), `UpstreamError: APIConnectionError` (cannot reach the gateway, or a key with a stray space, quote or newline), or another SDK error name. Render's logs show the same text.
 - **Gateway reachability from Render is unverified.** If the UNC gateway refuses calls from Render, `/ready` and `/query` return 503 while `/health` stays green, so the site looks up but cannot answer. Set `DEMO_MODE=true` to recover.
 - **Check the key's terms** with the instructor before publishing a service that uses it.
 - Questions are sent to the UNC AI Gateway in real mode; the page's privacy notice says so, and redaction is best-effort.

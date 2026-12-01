@@ -72,10 +72,25 @@ def test_upstream_failure_is_502_without_details(client, llm):
 
 
 def test_not_ready_without_api_key():
+    from app.llm import UpstreamError
+
     with TestClient(create_app(Settings(api_key=""))) as c:  # no llm injected, no key
         assert c.get("/health").status_code == 200
         assert c.get("/ready").status_code == 503
+        assert c.get("/ready").json()["reason"] == "UpstreamError: UNC_AI_API_KEY is not configured"
         assert c.post("/query", json={"question": "What is RAG?"}).status_code == 503
+
+    class BadLLM:  # gateway rejects the key: the reason names the cause, never a secret
+        def embed(self, texts):
+            raise UpstreamError("AuthenticationError")  # SDK exception class name only
+
+        def chat(self, system, user, model=None):
+            raise AssertionError("not reached")
+
+    with TestClient(create_app(Settings(api_key="secret-key-123"), BadLLM())) as c:
+        r = c.get("/ready")
+        assert r.json()["reason"] == "UpstreamError: AuthenticationError"
+        assert "secret-key-123" not in r.text
 
 
 def test_security_headers_and_ui(client):
@@ -87,3 +102,4 @@ def test_security_headers_and_ui(client):
 
 def test_instance_header_identifies_replica(client):
     assert client.get("/health").headers["x-instance"]
+

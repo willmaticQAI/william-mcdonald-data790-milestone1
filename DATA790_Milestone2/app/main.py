@@ -85,8 +85,13 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
             log.info("index ready", extra={"fields": {"chunks": n, "corpus_version": corpus_version}})
         except Exception as exc:  # noqa: BLE001 - stay up so /health works; /ready reports
             app.state.rag = None
-            app.state.init_error = type(exc).__name__
-            log.error("startup failed", extra={"fields": {"error": type(exc).__name__}})
+            detail = type(exc).__name__
+            if isinstance(exc, UpstreamError) and str(exc):
+                # Our own message or the SDK exception CLASS NAME (e.g. AuthenticationError,
+                # APIConnectionError): never request content, URLs or secrets.
+                detail += f": {exc}"
+            app.state.init_error = detail
+            log.error("startup failed", extra={"fields": {"error": detail}})
         app.state.metrics = Metrics({
             "app_version": APP_VERSION, "git_sha": settings.git_sha,
             "prompt_version": PROMPT_VERSION, "corpus_version": corpus_version,
