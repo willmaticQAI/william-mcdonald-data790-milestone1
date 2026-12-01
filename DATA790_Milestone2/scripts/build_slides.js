@@ -60,7 +60,7 @@ tbl(s, [["Control", "Measured / tested"],
   ["Rules + LLM guard", "10 of 15 blocked, 1 false positive (earlier version)"],
   ["Football evaluation", "0 of 83 legitimate questions blocked; 20 of 20 out-of-scope declined"],
   ["PII name redaction", "18 of 33 names before fix, 33 of 33 after"],
-  ["Tests", "181 offline tests; OWASP LLM Top 10 mapping"]], { colW: [4.4, 7.5] });
+  ["Tests", "184 offline tests; OWASP LLM Top 10 mapping"]], { colW: [4.4, 7.5] });
 
 s = slide("Evaluation", "Questions computed from the data; scored automatically");
 tbl(s, [["Question set", "Configuration", "Accuracy", "Cost / query"],

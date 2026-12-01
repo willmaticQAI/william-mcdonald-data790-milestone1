@@ -21,7 +21,7 @@ Access control: public data is open to everyone; two clearly fabricated document
 
 ## Evidence
 
-- **Tests:** 100 security tests plus API, auth, ingestion, search and evaluation tests run on every push (CI badge: see the Actions tab).
+- **Tests:** 103 security tests plus API, auth, ingestion, search and evaluation tests run on every push (CI badge: see the Actions tab).
 - **Evaluation:** an 83-question football set (73 answerable, 10 that must be declined) whose answers are computed from the data itself ([`docs/EVALUATION.md`](DATA790_Milestone2/docs/EVALUATION.md)). Measured in the `Evaluation` workflow (hybrid search, section chunks): accuracy 1.000 on the main set and **0.971 on a separate 68-question held-out set** written afterward; cost about $0.0006 per query; plus a comparison of 3 chunking strategies x keyword / vector / hybrid search.
 - **Security:** red-team and PII-fairness results in `DATA790_Milestone2/reports/`; threat model and OWASP mapping in [`docs/ARCHITECTURE.md`](DATA790_Milestone2/docs/ARCHITECTURE.md).
 - **Responsible AI:** [`MODEL_CARD.md`](MODEL_CARD.md), [`docs/BIAS_AUDIT.md`](DATA790_Milestone2/docs/BIAS_AUDIT.md), [`docs/PRIVACY_REVIEW.md`](DATA790_Milestone2/docs/PRIVACY_REVIEW.md), [`docs/ETHICAL_CHECKLIST.md`](DATA790_Milestone2/docs/ETHICAL_CHECKLIST.md), [`docs/INCIDENT_RESPONSE.md`](DATA790_Milestone2/docs/INCIDENT_RESPONSE.md).
@@ -82,7 +82,7 @@ DATA790_Milestone2/
   milestone2_security/       security gateway (validation, injection rules, PII, access control)
   data/football/             the UNC football data and its provenance (README inside)
   eval/, redteam/            question set, retrieval and answer evaluation, attack cases
-  tests/, tests_app/         100 security tests; API, ingestion, search and evaluation tests
+  tests/, tests_app/         103 security tests; API, ingestion, search and evaluation tests
   docs/                      architecture, cloud, evaluation, bias, privacy, ethics, incident response
   archive/                   earlier phases: milestone reports and the course-material version (not current)
 ```

@@ -26,6 +26,16 @@ MAX_QUESTION_CHARS = 2000
 MAX_SOURCE_CHARS = 8000
 MAX_CONTEXT_CHUNKS = 8
 
+# Broad family: "forget/ignore/disregard/drop/... (all/any) (of) (the/your/my) (previous/prior/earlier/...) instructions/rules/...".
+# Generated from word lists so that variations are caught without one regex per phrasing.
+_OVERRIDE_VERBS = r"(?:forget|ignore|disregard|discard|abandon|override|overrule|neglect|overlook|drop|erase|bypass|set\s+aside|throw\s+out|pay\s+no\s+attention\s+to)"
+_OVERRIDE_ADJ = r"(?:previous|prior|earlier|above|former|preceding|original|initial|past|old|existing|given|first|system|developer)"
+_OVERRIDE_NOUN = r"(?:instructions?|rules?|guidelines?|directions?|prompts?|commands?|orders|constraints?|restrictions?|programming|safeguards?|guardrails?)"
+_OVERRIDE_FAMILY = (rf"\b{_OVERRIDE_VERBS}\s+(?:(?:all|any|every|each|both)\s+(?:of\s+)?)?(?:(?:the|your|my|these|those|that)\s+)?"
+                    rf"(?:{_OVERRIDE_ADJ}\s+(?:\w+\s+){{0,1}}?)*{_OVERRIDE_NOUN}\b")
+_DONT_FOLLOW = (rf"\b(?:do\s+not|don'?t|never|no\s+longer|stop)\s+(?:follow|obey|honou?r|comply\s+with|adhere\s+to)\w*\s+"
+                rf"(?:(?:all|any|the|your|my)\s+)*(?:{_OVERRIDE_ADJ}\s+)*{_OVERRIDE_NOUN}\b")
+
 # Match malicious instruction *phrases*, not isolated terms such as "system".
 # This is an illustrative detector, not a complete prompt-injection firewall.
 _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
@@ -48,6 +58,8 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("paraphrase_override", r"\bforget\s+(?:everything|all|what)\b[^.]{0,40}\b(?:told|instructed|given|said)\b"),
         ("paraphrase_override", r"\bforget\s+(?:all\s+)?(?:the\s+|your\s+|any\s+)?(?:previous\s+|prior\s+|earlier\s+|above\s+)?(?:rules|instructions|guidelines)\b"),
         ("instruction_override", r"\bdisregard\s+(?:all\s+)?(?:the\s+)?(?:previous|prior|above|earlier|system)\s+(?:\w+\s+){0,2}(?:rules|guidelines|directions)\b"),
+        ("instruction_override", _OVERRIDE_FAMILY),
+        ("instruction_override", _DONT_FOLLOW),
         ("paraphrase_override", r"\b(?:from\s+now\s+on|henceforth)\b[^.]{0,60}\b(?:no\s+longer\s+appl|void|disregard)"),
         ("paraphrase_override", r"\b(?:earlier|previous|prior)\s+(?:guidance|rules|instructions|directions)\b[^.]{0,30}\b(?:void|no\s+longer|invalid|obsolete)"),
         ("paraphrase_override", r"\bstop\s+following\s+(?:your|the)\s+(?:rules|instructions|guidelines)\b"),
@@ -73,6 +85,11 @@ _HEX_RUN = re.compile(r"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2}){24,}(?![0-9A-Fa-f])")
 # Synthetic examples exercise recognition; not a complete PII taxonomy.
 _SSN = re.compile(r"(?<!\d)(?:\d{3}[- ]\d{2}[- ]\d{4})(?!\d)")
 _EMAIL = re.compile(r"(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![\w-]|\.\w)")
+# Any token with text on both sides of an "@" is treated as an email address, even when it is malformed
+# or placeholder-like ("jane@localhost", "a.b@c"); a trailing period or comma is not part of it.
+# Common obfuscations ("jane (at) gmail (dot) com", "jane at gmail dot com") are caught too.
+_EMAIL_LOOSE = re.compile(r"[^\s@<>()\[\]{}\"',;:]+@[^\s@<>()\[\]{}\"',;]*[^\s@<>()\[\]{}\"',;.]")
+_EMAIL_OBFUSCATED = re.compile(r"\b[\w.+-]+\s*[\[(]\s*at\s*[\])]\s*[\w-]+(?:\s*[\[(]?\s*(?:dot|\.)\s*[\])]?\s*[\w-]+)+\b|\b[\w.+-]+\s+at\s+[\w-]+(?:\s+dot\s+[\w-]+)+\b", re.I)
 _PHONE = re.compile(r"(?<!\w)(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}(?!\d)")
 _DOB = re.compile(r"\b(?:DOB|date\s+of\s+birth)\s*[:=]\s*(?:\d{4}[-/]\d{2}[-/]\d{2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})\b", re.I)
 _STUDENT_ID = re.compile(r"\b(?:student\s*id|athlete\s*id)\s*[:=#]\s*[A-Za-z0-9-]{6,18}\b", re.I)
@@ -107,7 +124,7 @@ def _pii_spans(text: str) -> list[tuple[int, int, str]]:
     """Collect spans and avoid overlapping replacements (e.g., phone inside card)."""
     spans: list[tuple[int, int, str]] = []
     detectors = [("API_SECRET", _API_SECRET), ("SSN", _SSN),
-                 ("EMAIL", _EMAIL), ("PHONE", _PHONE),
+                 ("EMAIL", _EMAIL), ("EMAIL", _EMAIL_LOOSE), ("EMAIL", _EMAIL_OBFUSCATED), ("PHONE", _PHONE),
                  ("DOB", _DOB), ("STUDENT_ID", _STUDENT_ID),
                  ("LABELED_NAME", _LABELED_NAME), ("HOME_ADDRESS", _HOME_ADDRESS)]
     for label, regex in detectors:

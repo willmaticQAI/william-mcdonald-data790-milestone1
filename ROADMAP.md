@@ -11,10 +11,10 @@
 | Hybrid search | Done and measured | best first-result quality with section chunks (MRR 0.884) | |
 | Source attribution | Done | every answer lists its passages | |
 | Self-RAG with evaluation metrics | Done and measured | no accuracy gain for 2.2x cost, so it stays off | |
-| Security (injection, validation, PII, OWASP) | Done, with limits | 100 security tests, LLM guard, OWASP table | independent red team |
+| Security (injection, validation, PII, OWASP) | Done, with limits | 103 security tests, LLM guard, OWASP table | independent red team |
 | Monitoring and dashboard | Done | `/dashboard`, `/metrics`, JSON logs | |
 | Cloud deployment | Live on Render | `render.yaml`, CI | redeploy with the new football build |
-| Evaluation framework, automated tests | Done; run 2 complete | 181 tests; main set 1.000, held-out set 0.971 | set the regression baseline |
+| Evaluation framework, automated tests | Done; run 2 complete | 184 tests; main set 1.000, held-out set 0.971 | set the regression baseline |
 | Responsible AI (bias, model card, privacy) | Written | `MODEL_CARD.md`, `docs/` | persona audit on football, human ratings |
 | Cost optimization | Cache and daily cap built | scope-safe cache | measured savings on football |
 | Final report and slides | **To rewrite** for football | | after the evaluation results exist |
