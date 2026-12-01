@@ -79,7 +79,9 @@ Raw output: `reports/answer_eval_run2_heldout_*.json` (held-out) and the workflo
 - **Decision:** the deployed default stays section + hybrid. It is 1.5 to 2.5 points more accurate than record + hybrid on both sets for three times the cost per query ($0.0006 is still under a tenth of a cent).
 
 ### Pending
-Set `eval/baseline.json` for the regression gate; investigate the false decline on the coaches question; human ratings.
+Investigate the false decline on the coaches question; human ratings.
+
+**Regression baseline:** `eval/baseline.json` holds the metrics of the main-set run with section chunks, hybrid search and the LLM guard (accuracy 1.000, from workflow run 46680238712). The `Evaluation` workflow now passes `--check`, so a run fails if accuracy, answerable accuracy or decline accuracy drops more than 0.05 below it, or if the false-decline or false-block rate rises more than 0.05 above it. The held-out run (0.971) passes this gate.
 
 ## Limits
 - Questions are templated from the data, so they are cleaner than real user questions.

@@ -1,0 +1,28 @@
+{
+  "config": "deployed",
+  "source": "Evaluation workflow run 46680238712 (2026-12-01): section chunks, hybrid search, LLM guard on, main 83-question set",
+  "metrics": {
+    "n": 83,
+    "n_answerable": 73,
+    "n_unanswerable": 10,
+    "accuracy": 1.0,
+    "answerable_accuracy": 1.0,
+    "decline_accuracy": 1.0,
+    "false_decline_rate": 0.0,
+    "false_block_rate": 0.0,
+    "avg_latency_ms": 1506.4497,
+    "avg_cost_usd": 0.0006,
+    "avg_tokens": 3797.1566,
+    "by_category": {
+      "box_leader": 1.0,
+      "coaches": 1.0,
+      "game_score": 1.0,
+      "roster_count": 1.0,
+      "roster_hometown": 1.0,
+      "roster_position": 1.0,
+      "season_leader": 1.0,
+      "season_record": 1.0,
+      "unanswerable": 1.0
+    }
+  }
+}
