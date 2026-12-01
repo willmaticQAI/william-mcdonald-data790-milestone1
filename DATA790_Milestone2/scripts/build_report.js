@@ -184,6 +184,7 @@ C.push(table([2.2, 1, 1, 1, 1], ["Category", "Main (section)", "Main (record)", 
   ["Box-score leader", "1.00", "1.00", "0.875", "1.00"], ["Unanswerable (declined or blocked)", "1.00", "1.00", "1.00", "1.00"],
 ]));
 C.push(caption("Table 3. Accuracy by category; section and record chunking, hybrid search, LLM guard on."));
+C.push(p("**The regression gate was tested both ways.** The stored baseline is the main-set run with section chunks, hybrid search and the LLM guard (accuracy 1.000). A later run on the unchanged system passed the gate (GitHub Actions run 46747910834, accuracy 1.000, \"No regressions vs baseline\"). To confirm the gate can actually fail, I ran the same workflow on a temporary branch, since deleted, whose system prompt was deliberately broken to decline every question (run 46750839824): accuracy fell to 0.361 (answerable 0.274, false-decline rate 0.726), the three regressions were printed and the run failed with exit code 1."));
 C.push(h2("5.1 What changed between run 1 and run 2"));
 C.push(p("Run 1 missed four season-leader questions (all answered \"I do not know\", a safe failure caused by retrieval) and one unanswerable question that the model answered from play-by-play of a real game against the named team. I fixed the ambiguous question and added routing for season-leader questions; run 2 then scored 1.000 on the main set. Because I tuned against that set, I wrote the held-out set afterward, with different phrasing, players, games and seasons."));
 C.push(h2("5.2 Held-out misses"));
