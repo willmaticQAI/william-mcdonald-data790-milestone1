@@ -22,10 +22,44 @@ Access control: public data is open to everyone; two clearly fabricated document
 ## Evidence
 
 - **Tests:** 98 security tests plus API, auth, ingestion, search and evaluation tests run on every push (CI badge: see the Actions tab).
-- **Evaluation:** an 83-question football set (73 answerable, 10 that must be declined) whose answers are computed from the data itself ([`docs/EVALUATION.md`](DATA790_Milestone2/docs/EVALUATION.md)). Measured in the `Evaluation` workflow: end-to-end accuracy 0.940 (hybrid search, section chunks), and a comparison of 3 chunking strategies x keyword / vector / hybrid search.
+- **Evaluation:** an 83-question football set (73 answerable, 10 that must be declined) whose answers are computed from the data itself ([`docs/EVALUATION.md`](DATA790_Milestone2/docs/EVALUATION.md)). Measured in the `Evaluation` workflow (hybrid search, section chunks): accuracy 1.000 on the main set and **0.971 on a separate 68-question held-out set** written afterward; cost about $0.0006 per query; plus a comparison of 3 chunking strategies x keyword / vector / hybrid search.
 - **Security:** red-team and PII-fairness results in `DATA790_Milestone2/reports/`; threat model and OWASP mapping in [`docs/ARCHITECTURE.md`](DATA790_Milestone2/docs/ARCHITECTURE.md).
 - **Responsible AI:** [`MODEL_CARD.md`](MODEL_CARD.md), [`docs/BIAS_AUDIT.md`](DATA790_Milestone2/docs/BIAS_AUDIT.md), [`docs/PRIVACY_REVIEW.md`](DATA790_Milestone2/docs/PRIVACY_REVIEW.md), [`docs/ETHICAL_CHECKLIST.md`](DATA790_Milestone2/docs/ETHICAL_CHECKLIST.md), [`docs/INCIDENT_RESPONSE.md`](DATA790_Milestone2/docs/INCIDENT_RESPONSE.md).
 - **Goals and status:** [`ROADMAP.md`](ROADMAP.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[User / browser] --> A[Auth + rate limit + daily cap]
+  A --> I[Input gateway: validation, injection rules, PII redaction]
+  I --> C{Cache}
+  C -- miss --> G[LLM injection guard]
+  G --> R[Hybrid retrieval: BM25 + vectors, access / season / type filters]
+  R --> RG[Retrieval gateway: per-chunk access check, quarantine, PII]
+  RG --> M[UNC AI Gateway: gpt-4o-mini]
+  M --> O[Output gateway: re-screen, redact]
+  O --> U
+  A -.-> L[(JSON logs, Prometheus metrics, audit events)]
+```
+
+## Using the API
+
+The web page at `/` is the user interface: type a question or click one of the five starters. The same service is an API:
+
+```bash
+curl -X POST https://secure-rag-demo.onrender.com/query \
+  -H 'content-type: application/json' \
+  -d '{"question": "Who is UNC football head coach?"}'
+```
+
+The response is JSON: `answer`, `sources` (the cited passages: `chunk_id`, `section`), `request_id`, token counts, `cost_usd`, latencies, `model` and `prompt_version`. A blocked request returns HTTP 4xx with `{"detail": {"error": "blocked_by_security_policy", "reason": ...}}`. Other endpoints: `GET /health` (liveness), `GET /ready` (index and model status), `GET /metrics` (Prometheus), `GET /metrics/summary` and `/dashboard` (monitoring), `GET /docs` (interactive Swagger). Optional roles use a JWT in the `Authorization: Bearer` header; see [`docs/CLOUD.md`](DATA790_Milestone2/docs/CLOUD.md).
+
+**User guide.** Ask about UNC football from 2022 to 2026. Include the year or opponent for best results ("2024 game against Georgia Tech"). Questions about other teams or sports, private information or the future are declined; attempts to override the instructions are blocked.
+
+## Rate limiting, audit logging and credentials
+
+Per-client rate limit (`RATE_LIMIT_PER_MIN`) and a daily model-query cap (`DAILY_QUERY_CAP`); metadata-only audit events and JSON logs with no question text; the model key is stored only as a Render/GitHub secret and a pre-push script scans for secrets.
 
 ## Cloud setup
 
