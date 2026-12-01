@@ -28,7 +28,7 @@ gh secret set UNC_AI_API_KEY --repo willmaticQAI/william-mcdonald-data790-milest
 |---|---|---|
 | `CI` | every push and pull request | tests, keyword-search baseline, dependency audit, builds the image and checks it starts as non-root and answers `/health` |
 | `Build index` | Actions tab, Run workflow | chunks and embeds the football data and commits `index/` so the service starts fast |
-| `Evaluation` | Actions tab, Run workflow | retrieval comparison and end-to-end answer evaluation; results are an artifact named `evaluation-results` |
+| `Evaluation` | Actions tab, Run workflow | retrieval comparison and end-to-end answer evaluation; results are an artifact named `evaluation-results`; the run fails if accuracy regresses more than 0.05 against `eval/baseline.json` (tested: pass in run 46747910834, fail in run 46750839824) |
 
 ## Caveats
 - The daily cap and the rate limiter are per process; a restart resets the cap.

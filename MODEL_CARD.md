@@ -29,7 +29,7 @@ All real data in the corpus is public. The two non-public documents are invented
 
 **Question set.** 83 questions generated from the data (73 answerable across eight categories, 10 that must be declined); answers are computed from the JSON files, not written by a model (`eval/football_dataset.py`).
 
-**Pass rule.** Fixed in advance, automatic, no model judge: an answerable question is correct only if it is answered (not blocked, not declined) with every required string; an unanswerable question is correct if declined (a guard block counts). Regression gate: `answer_eval --check` fails if accuracy falls more than 0.05 below `eval/baseline.json`.
+**Pass rule.** Fixed in advance, automatic, no model judge: an answerable question is correct only if it is answered (not blocked, not declined) with every required string; an unanswerable question is correct if declined (a guard block counts). Regression gate: `answer_eval --check` (run by the `Evaluation` workflow) fails if accuracy, answerable accuracy or decline accuracy falls more than 0.05 below `eval/baseline.json`, or if the false-decline or false-block rate rises more than 0.05 above it; the gate was tested both ways: it passed on an unchanged system (run 46747910834, accuracy 1.000) and failed on a deliberately broken prompt (run 46750839824, accuracy 0.361, exit code 1).
 
 **Measured (GitHub Actions run 1, 2026-12-01; `gpt-4o-mini`; section chunks, hybrid search):** end-to-end accuracy **0.940** over 83 questions: 69 of 73 answerable questions correct (0.945) and 9 of 10 unanswerable questions declined, with **no false blocks** by the LLM guard. Latency about 1.6 s and cost about $0.0006 per query. Self-RAG gave identical accuracy at 2.2 times the cost, so it is off.
 
