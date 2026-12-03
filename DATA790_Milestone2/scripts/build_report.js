@@ -145,6 +145,25 @@ C.push(table([2.6, 4.4], ["Requirement", "Where it is met"], [
   ["Cost optimization, documentation, report", "Section 6; docs folder; this report"],
 ]));
 
+C.push(h2("Reproducing the results"));
+C.push(...bullets([
+  "Repository: github.com/willmaticQAI/william-mcdonald-data790-milestone1 (public). Live service: secure-rag-demo.onrender.com.",
+  "Tests: the CI workflow, or `pytest tests tests_app` (184 tests, no network or key needed).",
+  "Index: run the Build index workflow (strategy `section`); it commits `index/`.",
+  "Evaluation: run the Evaluation workflow with chunk strategy, search mode, configuration and question set (`main` or `heldout`); results are uploaded as the `evaluation-results` artifact. Raw held-out results are committed in `reports/`.",
+  "Regression gate: `python -m eval.answer_eval --check` compares a run to `eval/baseline.json` and fails on a drop of more than 0.05.",
+  "Secrets: the model key `UNC_AI_API_KEY` lives only in Render and GitHub secrets; `scripts/prepare_publish.sh` scans for secrets before every push to the public repository.",
+]));
+C.push(h2("Repository guide"));
+C.push(table([2.4, 4.6], ["Path", "Contents"], [
+  ["app/", "FastAPI service, ingestion loaders and chunking, hybrid search, RAG pipeline, cache, metrics, UI"],
+  ["milestone2_security/", "Security gateway: validation, injection rules, PII redaction, access control, audit events"],
+  ["data/football/", "JSON, Markdown and CSV source data with provenance notes"],
+  ["eval/, redteam/", "Question sets, retrieval and answer evaluation, scoring, attack cases"],
+  ["tests/, tests_app/", "103 security tests and 81 application tests"],
+  ["docs/", "Architecture, evaluation, cloud, bias, privacy, ethics, incident response, this report"],
+  ["MODEL_CARD.md, ROADMAP.md, render.yaml", "Model card, requirement status, Render deployment definition"],
+]));
 C.push(h1("4. Security"));
 C.push(table([2, 5], ["Control", "What it does"], [
   ["Input validation", "Type, length, Unicode and markup checks; regex patterns for injection phrases and system-prompt extraction."],
@@ -188,7 +207,7 @@ C.push(p("**The regression gate was tested both ways.** The stored baseline is t
 C.push(h2("5.1 What changed between run 1 and run 2"));
 C.push(p("Run 1 missed four season-leader questions (all answered \"I do not know\", a safe failure caused by retrieval) and one unanswerable question that the model answered from play-by-play of a real game against the named team. I fixed the ambiguous question and added routing for season-leader questions; run 2 then scored 1.000 on the main set. Because I tuned against that set, I wrote the held-out set afterward, with different phrasing, players, games and seasons."));
 C.push(h2("5.2 Held-out misses"));
-C.push(bullets([
+C.push(...bullets([
   "**\"Who serves as UNC football's wide receivers coach?\"** was declined although the correct passage is the top keyword result when searched offline. This is a generation-side false decline, not a retrieval failure, and it recurred in both configurations. It is not fixed.",
   "**\"Who ran for the most yards against Notre Dame in 2022?\"** was answered with the wrong player (28 yards) when the box-score leader is Drake Maye with 36 yards. This is a wrong answer, the more serious kind.",
   "In the record configuration, two \"most touchdown passes\" questions failed (one declined, one answered with the wrong statistic).",
@@ -196,7 +215,7 @@ C.push(bullets([
 C.push(h2("5.3 Choosing the deployed configuration"));
 C.push(p("Section + hybrid is 1.5 to 2.5 points more accurate than record + hybrid on both sets, at three times the cost per query ($0.0006, still under a tenth of a cent), so it is the deployed default. Cost is bounded by the daily cap of 100 model queries per day."));
 C.push(h2("5.4 Limits of this evaluation"));
-C.push(bullets([
+C.push(...bullets([
   "Questions are templated from the data, so they are cleaner than real user questions; the held-out set shares the generator's style.",
   "One run per configuration; differences of one or two questions (about 1.5 points on 68) are within noise.",
   "Scoring by required strings can mark a correct answer wrong if it is worded without them.",
@@ -205,7 +224,7 @@ C.push(bullets([
 ]));
 
 C.push(h1("6. Cost analysis"));
-C.push(bullets([
+C.push(...bullets([
   "**Measured cost per query:** about $0.0006 with section chunks and $0.0002 with record chunks, driven by the five passages sent to the model.",
   "**Self-RAG** doubled the cost with no accuracy gain, so it is off.",
   "**Exact-match cache** keyed on question, role, grants and versions: a repeat question costs nothing and cannot leak across roles.",
@@ -232,9 +251,9 @@ C.push(table([2, 2.8, 2.2], ["Risk", "Mitigation in the system", "Residual"], [
   ["Prompt injection and data exposure", "Layered gateway and role-based access", "Semantic attacks can slip past rules"],
 ]));
 C.push(caption("Table 6. Risk register summary; full detail in the model card, privacy review, ethical checklist and incident-response plan."));
-C.push(p("**Model card summary.** Intended users are fans, students and staff asking factual questions about UNC football from 2022 to 2026. Out of scope: predictions, betting, medical or injury information, recruiting judgments and any inference about individuals. Measured performance: 1.000 on the main set and 0.971 on the held-out set, with all out-of-scope questions declined. Known limits: templated test questions, a single model (gpt-4o-mini), a data snapshot, and the open bias-audit gap."));
-C.push(h1("8. Conclusions and future work"));
-C.push(bullets([
+C.push(p("**Model card summary.** Intended users are fans, students and staff asking factual questions about UNC football from 2022 to 2026. Out of scope: predictions, betting, medical or injury information, recruiting judgments and any inference about individuals. Measured performance: 1.000 on the main set and 0.971 on the held-out set, with all out-of-scope questions declined. Known limits: templated test questions, a single model (gpt-4o-mini), a data snapshot, and a bias audit limited to roster lookups."));
+C.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, children: [run("8. Conclusions and future work")] }));
+C.push(...bullets([
   "Single free-tier instance with no auto-scaling; the rate limiter, cache and daily cap are per process and would need a shared store before scaling out.",
   "Held-out accuracy of 97.1% is high for templated questions; real users will ask messier ones. Human ratings and a messier question set are the next step.",
   "A false decline on a coaches question and one wrong box-score leader remain unexplained.",
@@ -244,25 +263,6 @@ C.push(bullets([
   "Provenance: answers show cited passages but do not mark which sentences come from them versus the model's own knowledge; sentence-level attribution is the next step and would help with the wrong box-score answer.",
 ]));
 
-C.push(h1("Appendix A. How to reproduce the results"));
-C.push(bullets([
-  "Repository: github.com/willmaticQAI/william-mcdonald-data790-milestone1 (public). Live service: secure-rag-demo.onrender.com.",
-  "Tests: the CI workflow, or `pytest tests tests_app` (184 tests, no network or key needed).",
-  "Index: run the Build index workflow (strategy `section`); it commits `index/`.",
-  "Evaluation: run the Evaluation workflow with chunk strategy, search mode, configuration and question set (`main` or `heldout`); results are uploaded as the `evaluation-results` artifact. Raw held-out results are committed in `reports/`.",
-  "Regression gate: `python -m eval.answer_eval --check` compares a run to `eval/baseline.json` and fails on a drop of more than 0.05.",
-  "Secrets: the model key `UNC_AI_API_KEY` lives only in Render and GitHub secrets; `scripts/prepare_publish.sh` scans for secrets before every push to the public repository.",
-]));
-C.push(h1("Appendix B. Repository guide"));
-C.push(table([2.4, 4.6], ["Path", "Contents"], [
-  ["app/", "FastAPI service, ingestion loaders and chunking, hybrid search, RAG pipeline, cache, metrics, UI"],
-  ["milestone2_security/", "Security gateway: validation, injection rules, PII redaction, access control, audit events"],
-  ["data/football/", "JSON, Markdown and CSV source data with provenance notes"],
-  ["eval/, redteam/", "Question sets, retrieval and answer evaluation, scoring, attack cases"],
-  ["tests/, tests_app/", "103 security tests and 81 application tests"],
-  ["docs/", "Architecture, evaluation, cloud, bias, privacy, ethics, incident response, this report"],
-  ["MODEL_CARD.md, ROADMAP.md, render.yaml", "Model card, requirement status, Render deployment definition"],
-]));
 // ---------------------------------------------------------------- build
 const doc = new Document({
   creator: "William McDonald",
