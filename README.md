@@ -1,6 +1,12 @@
 # UNC Football Assistant
 
-**Live: https://secure-rag-demo.onrender.com** (free tier: the first load after idle can take 20 to 30 seconds)
+| | |
+|---|---|
+| **Live app** | **https://secure-rag-demo.onrender.com** (open it in a browser; no login) |
+| **Repository** | https://github.com/willmaticQAI/william-mcdonald-data790-milestone1 |
+| **Final report** | [`DATA790_Milestone2/docs/Final_Report.pdf`](DATA790_Milestone2/docs/Final_Report.pdf) |
+
+The service runs on Render's free tier, so the first load after it has been idle can take 20 to 30 seconds. API: `POST /query` with `{"question": "..."}`; health at `/health`, status at `/ready`, monitoring at `/dashboard`. The live demo depends on the UNC AI Gateway, which UNC shuts down after Dec 12, 2026.
 
 A secure question-answering assistant for **UNC football** (2022 to 2026): rosters, schedules and scores, season and game statistics, box scores, play-by-play and the coaching staff, all from public goheels.com data. Ask in plain English; every answer cites the passages it came from. DATA 790 final project by William McDonald. Unofficial; not affiliated with UNC Athletics.
 
