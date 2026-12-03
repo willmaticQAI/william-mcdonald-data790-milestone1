@@ -17,7 +17,7 @@
 | Evaluation framework, automated tests | Done; run 2 complete | 184 tests; main set 1.000, held-out set 0.971 | baseline set (`eval/baseline.json`); gate tested pass and fail |
 | Responsible AI (bias, model card, privacy) | Written | `MODEL_CARD.md`, `docs/` | football roster parity measured (all groups 100%); persona audit and human ratings open |
 | Cost optimization | Cache and daily cap built | scope-safe cache | measured savings on football |
-| Final report and slides | **To rewrite** for football | | after the evaluation results exist |
+| Final report | Done (13 pages, `docs/Final_Report.pdf`) | built by `scripts/build_report.js` | proofread |
 
 ## Next steps in order
 
@@ -25,5 +25,5 @@
 2. **Run `Build index`**, then **redeploy** the Render service so the live site serves football.
 3. **Run `Evaluation`**; read the results; choose the default chunking and retrieval mode; baseline set (`eval/baseline.json`).
 4. **Improve what the evaluation shows** (likely season-leader and aggregation questions).
-5. **Rewrite the report and slides** around the football system and its measured results.
+5. **Write the final report** around the football system and its measured results (done; no slide deck is required).
 6. **Human ratings** of a sample of answers, and the persona bias audit on football (roster-lookup parity is done).
