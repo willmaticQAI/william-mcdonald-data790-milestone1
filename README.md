@@ -4,7 +4,7 @@
 |---|---|
 | **Live app** | **https://secure-rag-demo.onrender.com** (open it in a browser; no login) |
 | **Repository** | https://github.com/willmaticQAI/william-mcdonald-data790-milestone1 |
-| **Final report** | [`DATA790_Milestone2/docs/Final_Report.pdf`](DATA790_Milestone2/docs/Final_Report.pdf) |
+| **Final report** | [`DATA790_Milestone2/docs/data790_final_report.pdf`](DATA790_Milestone2/docs/data790_final_report.pdf) |
 
 The service runs on Render's free tier, so the first load after it has been idle can take 20 to 30 seconds. API: `POST /query` with `{"question": "..."}`; health at `/health`, status at `/ready`, monitoring at `/dashboard`. The live demo depends on the UNC AI Gateway, which UNC shuts down after Dec 12, 2026.
 

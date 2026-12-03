@@ -1,6 +1,6 @@
 # DATA 790 Secure RAG: capabilities, targets and roadmap
 
-Status as of 2026-12-01. Live demo: https://secure-rag-demo.onrender.com (Render free tier; the first load can take 20 to 30 seconds). Evidence for every "measured" claim is in [`DATA790_Milestone2/reports/`](DATA790_Milestone2/reports/) and the [final report](DATA790_Milestone2/docs/Final_Report.pdf).
+Status as of 2026-12-01. Live demo: https://secure-rag-demo.onrender.com (Render free tier; the first load can take 20 to 30 seconds). Evidence for every "measured" claim is in [`DATA790_Milestone2/reports/`](DATA790_Milestone2/reports/) and the [final report](DATA790_Milestone2/docs/data790_final_report.pdf).
 
 ## 1. What it does today
 
